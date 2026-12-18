@@ -5,11 +5,12 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from billing.models import CreditBalance
 from email_app.models import EmailContact, EmailLog
 from .models import SMSCampaign, SMSRecipient, Contact, SMSLog
-from .forms import QuickSMSForm, CampaignForm, CSVUploadForm
+from .forms import QuickSMSForm, CampaignForm, CSVUploadForm, ContactForm
 from .tasks import send_campaign_task
 
 
@@ -149,9 +150,63 @@ def create_campaign(request):
 
 @login_required
 def contact_list(request):
-    contacts = Contact.objects.filter(user=request.user)
-    groups = contacts.values_list('group', flat=True).distinct().exclude(group='')
-    return render(request, 'sms/contact_list.html', {'contacts': contacts, 'groups': groups})
+    all_contacts = Contact.objects.filter(user=request.user)
+    groups = all_contacts.values_list('group', flat=True).distinct().exclude(group='')
+    selected_group = request.GET.get('group', '').strip()
+    query = request.GET.get('q', '').strip()
+
+    contacts = all_contacts
+    if selected_group:
+        contacts = contacts.filter(group=selected_group)
+    if query:
+        contacts = contacts.filter(Q(name__icontains=query) | Q(phone__icontains=query))
+
+    if request.method == 'POST':
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            phone = form.cleaned_data['phone'].strip()
+            if Contact.objects.filter(user=request.user, phone=phone).exists():
+                messages.warning(request, f'Contact {phone} already exists.')
+            else:
+                contact = form.save(commit=False)
+                contact.user = request.user
+                contact.phone = phone
+                contact.save()
+                messages.success(request, f'Contact {phone} added!')
+                return redirect('contact_list')
+    else:
+        form = ContactForm()
+
+    return render(request, 'sms/contact_list.html', {
+        'contacts': contacts,
+        'groups': groups,
+        'selected_group': selected_group,
+        'query': query,
+        'form': form,
+    })
+
+
+@login_required
+def delete_contact(request, pk):
+    if request.method == 'POST':
+        contact = get_object_or_404(Contact, pk=pk, user=request.user)
+        contact.delete()
+        messages.success(request, 'Contact deleted.')
+    return redirect('contact_list')
+
+
+@login_required
+def cancel_campaign(request, pk):
+    if request.method == 'POST':
+        campaign = get_object_or_404(SMSCampaign, pk=pk, user=request.user)
+        if campaign.status == 'scheduled':
+            campaign.status = 'draft'
+            campaign.scheduled_at = None
+            campaign.save(update_fields=['status', 'scheduled_at'])
+            messages.success(request, 'Scheduled campaign cancelled and moved to draft.')
+        else:
+            messages.warning(request, 'Only scheduled campaigns can be cancelled.')
+    return redirect('campaign_detail', pk=pk)
 
 
 @login_required

@@ -6,10 +6,11 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from billing.models import CreditBalance
 from .models import EmailCampaign, EmailRecipient, EmailContact, EmailLog
-from .forms import QuickEmailForm, EmailCampaignForm, EmailCSVUploadForm
+from .forms import QuickEmailForm, EmailCampaignForm, EmailCSVUploadForm, EmailContactForm
 from .tasks import send_email_campaign_task
 
 
@@ -151,9 +152,63 @@ def create_email_campaign(request):
 
 @login_required
 def email_contact_list(request):
-    contacts = EmailContact.objects.filter(user=request.user)
-    groups = contacts.values_list('group', flat=True).distinct().exclude(group='')
-    return render(request, 'email_app/contact_list.html', {'contacts': contacts, 'groups': groups})
+    all_contacts = EmailContact.objects.filter(user=request.user)
+    groups = all_contacts.values_list('group', flat=True).distinct().exclude(group='')
+    selected_group = request.GET.get('group', '').strip()
+    query = request.GET.get('q', '').strip()
+
+    contacts = all_contacts
+    if selected_group:
+        contacts = contacts.filter(group=selected_group)
+    if query:
+        contacts = contacts.filter(Q(name__icontains=query) | Q(email__icontains=query))
+
+    if request.method == 'POST':
+        form = EmailContactForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data['email'].strip()
+            if EmailContact.objects.filter(user=request.user, email=email).exists():
+                messages.warning(request, f'Contact {email} already exists.')
+            else:
+                contact = form.save(commit=False)
+                contact.user = request.user
+                contact.email = email
+                contact.save()
+                messages.success(request, f'Contact {email} added!')
+                return redirect('email_contact_list')
+    else:
+        form = EmailContactForm()
+
+    return render(request, 'email_app/contact_list.html', {
+        'contacts': contacts,
+        'groups': groups,
+        'selected_group': selected_group,
+        'query': query,
+        'form': form,
+    })
+
+
+@login_required
+def delete_email_contact(request, pk):
+    if request.method == 'POST':
+        contact = get_object_or_404(EmailContact, pk=pk, user=request.user)
+        contact.delete()
+        messages.success(request, 'Email contact deleted.')
+    return redirect('email_contact_list')
+
+
+@login_required
+def cancel_email_campaign(request, pk):
+    if request.method == 'POST':
+        campaign = get_object_or_404(EmailCampaign, pk=pk, user=request.user)
+        if campaign.status == 'scheduled':
+            campaign.status = 'draft'
+            campaign.scheduled_at = None
+            campaign.save(update_fields=['status', 'scheduled_at'])
+            messages.success(request, 'Scheduled email campaign cancelled and moved to draft.')
+        else:
+            messages.warning(request, 'Only scheduled campaigns can be cancelled.')
+    return redirect('email_campaign_detail', pk=pk)
 
 
 @login_required

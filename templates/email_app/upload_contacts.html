@@ -38,13 +38,28 @@
                     </tbody>
                 </table>
                 </div>
-                <ul class="small text-muted mb-0">
+                <ul class="small text-muted mb-3">
                     <li><strong>email</strong> is required</li>
                     <li><strong>name</strong> and <strong>group</strong> are optional</li>
                     <li>Duplicate emails are skipped</li>
                 </ul>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="downloadSampleEmailCSV()">
+                    <i class="bi bi-download me-1"></i>Download Sample CSV
+                </button>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function downloadSampleEmailCSV() {
+    const csv = 'email,name,group\njohn@example.com,John Doe,Newsletter\njane@example.com,Jane Smith,VIP\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'email_contacts_sample.csv';
+    a.click();
+}
+</script>
 {% endblock %}

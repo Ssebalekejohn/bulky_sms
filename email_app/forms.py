@@ -2,7 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.utils import timezone
-from .models import EmailCampaign
+from .models import EmailCampaign, EmailContact
 
 
 def _validate_future_schedule(scheduled_at):
@@ -62,3 +62,9 @@ class EmailCampaignForm(forms.ModelForm):
 class EmailCSVUploadForm(forms.Form):
     csv_file = forms.FileField(help_text='CSV with columns: email, name (optional), group (optional)')
     group = forms.CharField(max_length=50, required=False)
+
+
+class EmailContactForm(forms.ModelForm):
+    class Meta:
+        model = EmailContact
+        fields = ('name', 'email', 'group')

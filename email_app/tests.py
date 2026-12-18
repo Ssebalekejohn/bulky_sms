@@ -69,3 +69,26 @@ class EmailFlowTests(TestCase):
         self.assertEqual(campaign.failed_count, 1)
         self.assertEqual(self.balance.credits, 1)
         self.assertEqual(EmailLog.objects.filter(user=self.user).count(), 2)
+
+    def test_email_contact_add_filter_and_delete(self):
+        resp = self.client.post(reverse('email_contact_list'), {'email': 'sam@example.com', 'name': 'Sam', 'group': 'News'})
+        self.assertRedirects(resp, reverse('email_contact_list'))
+        c = EmailContact.objects.get(user=self.user, email='sam@example.com')
+        resp_filter = self.client.get(reverse('email_contact_list') + '?group=News&q=Sam')
+        self.assertContains(resp_filter, 'sam@example.com')
+        resp_del = self.client.post(reverse('delete_email_contact', args=[c.pk]))
+        self.assertRedirects(resp_del, reverse('email_contact_list'))
+        self.assertFalse(EmailContact.objects.filter(pk=c.pk).exists())
+
+    def test_cancel_scheduled_email_campaign(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        c = EmailCampaign.objects.create(
+            user=self.user, name='Later', subject='Subj', body_text='Hi',
+            total_recipients=1, scheduled_at=timezone.now() + timedelta(hours=2), status='scheduled',
+        )
+        resp = self.client.post(reverse('cancel_email_campaign', args=[c.pk]))
+        self.assertRedirects(resp, reverse('email_campaign_detail', args=[c.pk]))
+        c.refresh_from_db()
+        self.assertEqual(c.status, 'draft')
+        self.assertIsNone(c.scheduled_at)

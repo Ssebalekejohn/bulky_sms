@@ -46,3 +46,9 @@ class CampaignForm(forms.ModelForm):
 class CSVUploadForm(forms.Form):
     csv_file = forms.FileField(help_text='CSV with columns: phone, name (optional), group (optional)')
     group = forms.CharField(max_length=50, required=False, help_text='Assign all contacts to this group')
+
+
+class ContactForm(forms.ModelForm):
+    class Meta:
+        model = Contact
+        fields = ('name', 'phone', 'group')

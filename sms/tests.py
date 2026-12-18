@@ -161,3 +161,25 @@ class SMSFlowTests(TestCase):
         self.assertEqual(self.balance.credits, 3)  # 5 - 2 parts
         log = SMSLog.objects.get(pk=res['log_id'])
         self.assertEqual(log.credits_used, 2)
+
+    def test_contact_add_filter_and_delete(self):
+        resp = self.client.post(reverse('contact_list'), {'phone': '+256700000010', 'name': 'Sam', 'group': 'VIP'})
+        self.assertRedirects(resp, reverse('contact_list'))
+        c = Contact.objects.get(user=self.user, phone='+256700000010')
+        resp_filter = self.client.get(reverse('contact_list') + '?group=VIP&q=Sam')
+        self.assertContains(resp_filter, '+256700000010')
+        resp_del = self.client.post(reverse('delete_contact', args=[c.pk]))
+        self.assertRedirects(resp_del, reverse('contact_list'))
+        self.assertFalse(Contact.objects.filter(pk=c.pk).exists())
+
+    def test_cancel_scheduled_sms_campaign(self):
+        future = timezone.now() + timedelta(hours=2)
+        c = SMSCampaign.objects.create(
+            user=self.user, name='Later', message='Hi', total_recipients=1,
+            scheduled_at=future, status='scheduled',
+        )
+        resp = self.client.post(reverse('cancel_campaign', args=[c.pk]))
+        self.assertRedirects(resp, reverse('campaign_detail', args=[c.pk]))
+        c.refresh_from_db()
+        self.assertEqual(c.status, 'draft')
+        self.assertIsNone(c.scheduled_at)

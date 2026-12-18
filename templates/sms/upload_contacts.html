@@ -41,14 +41,29 @@
                     </tbody>
                 </table>
                 </div>
-                <ul class="small text-muted mb-0">
+                <ul class="small text-muted mb-3">
                     <li><strong>phone</strong> is required</li>
                     <li><strong>name</strong> and <strong>group</strong> are optional</li>
                     <li>Duplicate phone numbers are skipped</li>
-                    <li>Include country code e.g. +254...</li>
+                    <li>Include country code e.g. +256...</li>
                 </ul>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="downloadSampleCSV()">
+                    <i class="bi bi-download me-1"></i>Download Sample CSV
+                </button>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function downloadSampleCSV() {
+    const csv = 'phone,name,group\n+256700000001,John Doe,Customers\n+256770000002,Jane Smith,VIP\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sms_contacts_sample.csv';
+    a.click();
+}
+</script>
 {% endblock %}

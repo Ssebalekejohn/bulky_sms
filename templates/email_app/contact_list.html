@@ -2,30 +2,78 @@
 {% block title %}Email Contacts - BulkSMS{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-    <h4>Email Contacts</h4>
-    <a href="{% url 'upload_email_contacts' %}" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Upload CSV</a>
+    <h4 class="fw-bold mb-0" style="color:var(--teal-900);">Email Contacts</h4>
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-coral btn-sm px-3" type="button" data-bs-toggle="collapse" data-bs-target="#addEmailContactBox">
+            <i class="bi bi-person-plus me-1"></i>Add Contact
+        </button>
+        <a href="{% url 'upload_email_contacts' %}" class="btn btn-teal btn-sm px-3">
+            <i class="bi bi-upload me-1"></i>Upload CSV
+        </a>
+    </div>
 </div>
-{% if groups %}
-<div class="mb-3">
-    <strong>Groups:</strong>
-    {% for group in groups %}<span class="badge bg-secondary me-1">{{ group }}</span>{% endfor %}
+
+<div class="collapse {% if form.errors %}show{% endif %} mb-4" id="addEmailContactBox">
+    <div class="card">
+        <div class="card-header">Add Email Contact</div>
+        <div class="card-body">
+            <form method="post" class="row g-3 align-items-end">
+                {% csrf_token %}
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Email *</label>
+                    <input type="email" name="email" class="form-control" placeholder="john@example.com" value="{{ form.email.value|default:'' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="John Doe" value="{{ form.name.value|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Group</label>
+                    <input type="text" name="group" class="form-control" placeholder="Newsletter" value="{{ form.group.value|default:'' }}">
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button type="submit" class="btn btn-coral">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
-{% endif %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-1 align-items-center">
+        <a href="{% url 'email_contact_list' %}" class="badge text-decoration-none {% if not selected_group %}bg-dark{% else %}bg-secondary bg-opacity-50{% endif %}">All</a>
+        {% for group in groups %}
+        <a href="?group={{ group|urlencode }}" class="badge text-decoration-none {% if selected_group == group %}bg-primary{% else %}bg-secondary{% endif %}">{{ group }}</a>
+        {% endfor %}
+    </div>
+    <form method="get" class="d-flex gap-2">
+        {% if selected_group %}<input type="hidden" name="group" value="{{ selected_group }}">{% endif %}
+        <input type="search" name="q" class="form-control form-control-sm" placeholder="Search name or email..." value="{{ query }}">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+    </form>
+</div>
+
 <div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Group</th><th>Added</th></tr></thead>
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Group</th><th>Added</th><th class="text-end">Action</th></tr></thead>
             <tbody>
             {% for contact in contacts %}
             <tr>
                 <td>{{ contact.name|default:"—" }}</td>
-                <td>{{ contact.email }}</td>
+                <td class="fw-semibold">{{ contact.email }}</td>
                 <td>{% if contact.group %}<span class="badge bg-secondary">{{ contact.group }}</span>{% else %}—{% endif %}</td>
                 <td class="text-muted small">{{ contact.created_at|date:"M d, Y" }}</td>
+                <td class="text-end">
+                    <form method="post" action="{% url 'delete_email_contact' contact.pk %}" class="d-inline" onsubmit="return confirm('Delete this contact?')">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
             </tr>
             {% empty %}
-            <tr><td colspan="4" class="text-center text-muted py-4">No contacts yet. <a href="{% url 'upload_email_contacts' %}">Upload a CSV file</a></td></tr>
+            <tr><td colspan="5" class="text-center text-muted py-4">No email contacts found. <a href="{% url 'upload_email_contacts' %}">Upload a CSV file</a></td></tr>
             {% endfor %}
             </tbody>
         </table>
