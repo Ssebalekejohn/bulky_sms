@@ -95,3 +95,24 @@ class EmailFlowTests(TestCase):
         c.refresh_from_db()
         self.assertEqual(c.status, 'draft')
         self.assertIsNone(c.scheduled_at)
+
+    def test_send_email_sets_sender_domain_msgid_and_quoted_display_name(self):
+        from django.core import mail
+        from django.test import override_settings
+        from .gateway import send_email
+
+        with override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend'):
+            res = send_email(
+                to_email='user@example.com',
+                subject='Hello',
+                body_text='World',
+                from_email='noreply@wamz.site',
+                from_name='BulkSMS (wamz.site)',
+                reply_to='support@wamz.site',
+            )
+        self.assertTrue(res['success'])
+        self.assertEqual(len(mail.outbox), 1)
+        msg = mail.outbox[0]
+        self.assertEqual(msg.from_email, '"BulkSMS (wamz.site)" <noreply@wamz.site>')
+        self.assertIn('@wamz.site>', msg.extra_headers['Message-ID'])
+        self.assertEqual(msg.extra_headers['Reply-To'], 'support@wamz.site')
