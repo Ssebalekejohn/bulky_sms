@@ -407,7 +407,7 @@
             white-space: nowrap;
         }
 
-        /* Features */
+        /* Features (Chevron Step Flow) */
         .section-pad { padding: 5.5rem 0; }
         .section-eyebrow {
             display: inline-block;
@@ -427,37 +427,77 @@
             color: var(--navy-900);
             letter-spacing: -0.02em;
         }
-        .feature-card {
-            background: rgba(255, 255, 255, 0.68);
+        .chevron-board {
+            background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            border-radius: 16px;
-            padding: 1.85rem;
-            height: 100%;
-            box-shadow: 0 10px 28px rgba(3, 27, 32, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+            border: 1px solid var(--slate-200);
+            border-radius: 20px;
+            padding: 1.15rem;
+            box-shadow: 0 16px 40px rgba(3, 27, 32, 0.07);
         }
-        .feature-card:hover {
-            transform: translateY(-4px);
-            background: rgba(255, 255, 255, 0.84);
-            box-shadow: 0 16px 36px rgba(3, 23, 43, 0.08);
-            border-color: rgba(255, 115, 0, 0.45);
-        }
-        .feature-badge-icon {
-            width: 50px;
-            height: 50px;
+        .chevron-row {
+            display: flex;
+            align-items: stretch;
             border-radius: 12px;
-            background: var(--orange-soft);
-            color: var(--orange-500);
+            overflow: hidden;
+            background: #fff;
+        }
+        .chevron-row + .chevron-row {
+            margin-top: 0.95rem;
+        }
+        .chev-step {
+            flex: 1 1 0;
+            padding: 1.75rem 2.1rem 1.75rem 1.75rem;
+            position: relative;
+            transition: filter 0.2s ease, transform 0.2s ease;
+        }
+        .chev-step:hover {
+            filter: brightness(0.98);
+        }
+        .chev-1 {
+            background: linear-gradient(135deg, #f8fbfd 0%, #f1f6fa 100%);
+            clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%);
+        }
+        .chev-2 {
+            background: linear-gradient(135deg, #eef5fa 0%, #e4eef7 100%);
+            clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%, 22px 50%);
+            margin-left: -16px;
+            padding-left: 2.55rem;
+        }
+        .chev-3 {
+            background: linear-gradient(135deg, #e1ecf5 0%, #d4e3f0 100%);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 22px 50%);
+            margin-left: -16px;
+            padding-left: 2.55rem;
+        }
+        .chev-kicker {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-size: 1.35rem;
-            margin-bottom: 1.1rem;
+            gap: 0.45rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--navy-700);
+            margin-bottom: 0.7rem;
         }
-        .feature-card h5 { font-weight: 700; color: var(--navy-900); margin-bottom: 0.55rem; }
-        .feature-card p { color: var(--slate-600); font-size: 0.93rem; line-height: 1.6; margin: 0; }
+        .chev-kicker i {
+            font-size: 1.05rem;
+            color: var(--navy-700);
+        }
+        .chev-step h5 {
+            font-weight: 800;
+            font-size: 1.12rem;
+            color: var(--navy-950);
+            margin-bottom: 0.5rem;
+        }
+        .chev-step p {
+            color: var(--slate-600);
+            font-size: 0.92rem;
+            line-height: 1.58;
+            margin: 0;
+        }
 
         /* Pricing */
         .pricing-card {
@@ -637,6 +677,14 @@
             }
             .hero-float-card h6 { font-size: 0.88rem; }
             .hero-float-card p { font-size: 0.78rem; }
+            .chevron-row { flex-direction: column; }
+            .chev-step {
+                clip-path: none !important;
+                margin-left: 0 !important;
+                padding: 1.35rem 1.25rem !important;
+                border-bottom: 2px solid #fff;
+            }
+            .chev-step:last-child { border-bottom: none; }
             .section-pad { padding: 3.5rem 0; }
         }
 
@@ -920,47 +968,39 @@
             <span class="section-eyebrow">Capabilities</span>
             <h2 class="section-title">Everything You Need to Send at Scale</h2>
         </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="feature-badge-icon"><i class="bi bi-send-fill"></i></div>
-                    <h5>Quick Send &amp; Campaigns</h5>
-                    <p>Send one-off alerts or launch multi-group SMS and Email campaigns with live recipient &amp; credit estimates.</p>
+        <div class="chevron-board">
+            <div class="chevron-row">
+                <div class="chev-step chev-1">
+                    <div class="chev-kicker"><i class="bi bi-upload"></i> Step 1</div>
+                    <h5>Import Contacts</h5>
+                    <p>Upload phone numbers or email subscribers via CSV with automatic duplicate filtering and group tags.</p>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="feature-badge-icon"><i class="bi bi-clock-fill"></i></div>
+                <div class="chev-step chev-2">
+                    <div class="chev-kicker"><i class="bi bi-send-fill"></i> Step 2</div>
+                    <h5>Quick Send &amp; Campaigns</h5>
+                    <p>Launch instant alerts or multi-group SMS and HTML Email campaigns with live recipient &amp; credit estimates.</p>
+                </div>
+                <div class="chev-step chev-3">
+                    <div class="chev-kicker"><i class="bi bi-clock-fill"></i> Step 3</div>
                     <h5>Scheduled Delivery</h5>
                     <p>Schedule both SMS and Email campaigns for any future date and time—processed automatically every minute.</p>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="feature-badge-icon"><i class="bi bi-upload"></i></div>
-                    <h5>CSV Contact Imports</h5>
-                    <p>Import phone numbers or email addresses via CSV with automatic duplicate skipping and group assignment.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="feature-badge-icon"><i class="bi bi-code-slash"></i></div>
+            <div class="chevron-row">
+                <div class="chev-step chev-1">
+                    <div class="chev-kicker"><i class="bi bi-code-slash"></i> Step 4</div>
                     <h5>Unified REST API</h5>
-                    <p>One <code>X-API-Key</code> unlocks SMS sending, Email sending, contact management, logs, and billing queries.</p>
+                    <p>One <code>X-API-Key</code> unlocks SMS sending, Email sending, verified domains, contacts, and billing queries.</p>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="feature-badge-icon"><i class="bi bi-bar-chart-line-fill"></i></div>
+                <div class="chev-step chev-2">
+                    <div class="chev-kicker"><i class="bi bi-bar-chart-line-fill"></i> Step 5</div>
                     <h5>Delivery Logs &amp; Status</h5>
                     <p>Monitor sent, failed, and pending recipients per campaign alongside complete web and API history logs.</p>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="feature-badge-icon"><i class="bi bi-coin"></i></div>
+                <div class="chev-step chev-3">
+                    <div class="chev-kicker"><i class="bi bi-coin"></i> Step 6</div>
                     <h5>Shared Credit Wallet</h5>
-                    <p>Buy credits once and spend them on SMS or Email. Failed sends are automatically refunded to your balance.</p>
+                    <p>Top up credits once and spend across SMS or Email. Failed sends are automatically refunded to your balance.</p>
                 </div>
             </div>
         </div>
@@ -1186,7 +1226,8 @@
         const scrollGroups = [
             '.stats-strip .col-6',
             '#channels .showcase-card',
-            '#features .feature-card',
+            '#features .chevron-row',
+            '#pricing .pricing-card',
             '#pricing .pricing-card',
             '#api .col-lg-5, #api .col-lg-7',
             '.cta-band .container > *',
