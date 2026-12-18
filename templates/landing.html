@@ -456,20 +456,68 @@
             filter: brightness(0.98);
         }
         .chev-1 {
-            background: linear-gradient(135deg, #f8fbfd 0%, #f1f6fa 100%);
             clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%);
         }
         .chev-2 {
-            background: linear-gradient(135deg, #eef5fa 0%, #e4eef7 100%);
             clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%, 22px 50%);
             margin-left: -16px;
             padding-left: 2.55rem;
         }
         .chev-3 {
-            background: linear-gradient(135deg, #e1ecf5 0%, #d4e3f0 100%);
             clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 22px 50%);
             margin-left: -16px;
             padding-left: 2.55rem;
+        }
+        /* Row 1: Aqua -> Lagoon Teal -> Deep Ocean */
+        .chev-row-cool .chev-1 {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+        }
+        .chev-row-cool .chev-2 {
+            background: linear-gradient(135deg, #17a2a8 0%, #0e7c86 100%);
+            color: #fff;
+        }
+        .chev-row-cool .chev-3 {
+            background: linear-gradient(135deg, #09525e 0%, #04282f 100%);
+            color: #fff;
+        }
+        /* Row 2: Soft Peach -> Coral-Orange -> Midnight Teal */
+        .chev-row-warm .chev-1 {
+            background: linear-gradient(135deg, #fff4ec 0%, #ffe0c8 100%);
+        }
+        .chev-row-warm .chev-2 {
+            background: linear-gradient(135deg, #ff7a42 0%, #ff5c1b 100%);
+            color: #fff;
+        }
+        .chev-row-warm .chev-3 {
+            background: linear-gradient(135deg, #0b414a 0%, #031b20 100%);
+            color: #fff;
+        }
+        .chev-row-warm .chev-1 .chev-kicker,
+        .chev-row-warm .chev-1 .chev-kicker i { color: var(--orange-600); }
+        .chev-row-cool .chev-2 .chev-kicker,
+        .chev-row-cool .chev-2 .chev-kicker i,
+        .chev-row-warm .chev-2 .chev-kicker,
+        .chev-row-warm .chev-2 .chev-kicker i { color: #fff6e5; }
+        .chev-row-cool .chev-3 .chev-kicker,
+        .chev-row-cool .chev-3 .chev-kicker i,
+        .chev-row-warm .chev-3 .chev-kicker,
+        .chev-row-warm .chev-3 .chev-kicker i { color: #ff9f43; }
+        .chev-row-cool .chev-2 h5,
+        .chev-row-cool .chev-3 h5,
+        .chev-row-warm .chev-2 h5,
+        .chev-row-warm .chev-3 h5 { color: #fff; }
+        .chev-row-cool .chev-2 p,
+        .chev-row-cool .chev-3 p,
+        .chev-row-warm .chev-2 p,
+        .chev-row-warm .chev-3 p { color: rgba(255, 255, 255, 0.9); }
+        .chev-row-cool .chev-2 code,
+        .chev-row-warm .chev-2 code,
+        .chev-row-cool .chev-3 code,
+        .chev-row-warm .chev-3 code {
+            color: #ffe8c2;
+            background: rgba(255, 255, 255, 0.14);
+            padding: 0.1rem 0.35rem;
+            border-radius: 5px;
         }
         .chev-kicker {
             display: inline-flex;
@@ -499,44 +547,122 @@
             margin: 0;
         }
 
-        /* Pricing */
-        .pricing-card {
-            background: rgba(255, 255, 255, 0.72);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            border-radius: 18px;
-            padding: 2rem;
-            height: 100%;
+        /* Pricing (Swinging Hang-Tag Cards) */
+        .tag-hang-wrap {
             position: relative;
-            box-shadow: 0 12px 30px rgba(3, 27, 32, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            padding-top: 26px;
+            height: 100%;
         }
-        .pricing-card:hover {
-            transform: translateY(-4px);
-            background: rgba(255, 255, 255, 0.88);
-            box-shadow: 0 16px 34px rgba(3, 23, 43, 0.09);
-        }
-        .pricing-card.popular {
-            border-color: var(--orange-500);
-            box-shadow: 0 18px 40px rgba(255, 115, 0, 0.12);
-        }
-        .popular-tag {
+        .tag-hang-wrap::before {
+            content: '';
             position: absolute;
-            top: -13px;
+            top: 5px;
             left: 50%;
             transform: translateX(-50%);
+            width: 2px;
+            height: 36px;
+            background: linear-gradient(180deg, rgba(6, 53, 61, 0.35), rgba(6, 53, 61, 0.65));
+            z-index: 3;
+            pointer-events: none;
+        }
+        .tag-hang-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--orange-500);
+            border: 2px solid #fff;
+            box-shadow: 0 2px 6px rgba(3, 27, 32, 0.25);
+            z-index: 4;
+            pointer-events: none;
+        }
+        @keyframes tagSwing {
+            0%, 100% { transform: rotate(-1.6deg); }
+            50% { transform: rotate(1.6deg); }
+        }
+        .pricing-tag-card {
+            border-radius: 28px 28px 20px 20px;
+            padding: 2.6rem 1.65rem 1.8rem;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 18px 38px rgba(3, 27, 32, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            transform-origin: top center;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .js-anim .pricing-tag-card {
+            animation: tagSwing 4.6s ease-in-out infinite;
+        }
+        .col-md-6:nth-child(2) .pricing-tag-card { animation-delay: -1.1s; }
+        .col-md-6:nth-child(3) .pricing-tag-card { animation-delay: -2.3s; }
+        .col-md-6:nth-child(4) .pricing-tag-card { animation-delay: -3.4s; }
+        .tag-hang-wrap:hover .pricing-tag-card {
+            animation-play-state: paused;
+            transform: rotate(0deg) translateY(-6px);
+            box-shadow: 0 24px 48px rgba(3, 27, 32, 0.16);
+        }
+        .tag-hole {
+            position: absolute;
+            top: 13px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #f2f9fa;
+            border: 2.5px solid rgba(6, 53, 61, 0.25);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+            z-index: 2;
+        }
+        .popular-tag {
+            display: inline-block;
+            align-self: center;
             background: var(--orange-500);
             color: #fff;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            padding: 0.28rem 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.24rem 0.85rem;
             border-radius: 999px;
-            white-space: nowrap;
+            margin-bottom: 0.55rem;
         }
+        /* Tag color themes */
+        .tag-sky {
+            background: linear-gradient(165deg, #f0f9ff 0%, #d4eeff 100%);
+            border-top: 6px solid #0284c7;
+        }
+        .tag-coral {
+            background: linear-gradient(165deg, #fff5ef 0%, #ffd9c4 100%);
+            border-top: 6px solid var(--orange-500);
+        }
+        .tag-mint {
+            background: linear-gradient(165deg, #ecfdf5 0%, #c8f5df 100%);
+            border-top: 6px solid #059669;
+        }
+        .tag-ocean {
+            background: linear-gradient(165deg, #09525e 0%, #031b20 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-top: 6px solid #ff9f43;
+            color: #fff;
+        }
+        .tag-ocean .tag-hole { border-color: rgba(255, 255, 255, 0.45); }
+        .tag-ocean h5, .tag-ocean .price-val { color: #fff; }
+        .tag-ocean .price-val span, .tag-ocean .text-muted, .tag-ocean .pricing-list li {
+            color: rgba(255, 255, 255, 0.82) !important;
+        }
+        .tag-sky .pricing-list i { color: #0284c7; }
+        .tag-mint .pricing-list i { color: #059669; }
+        .tag-ocean .pricing-list i { color: #ff9f43; }
         .price-val { font-size: 2.5rem; font-weight: 800; color: var(--navy-900); }
         .price-val span { font-size: 0.9rem; font-weight: 500; color: var(--slate-600); }
-        .pricing-list { list-style: none; padding: 0; margin: 1.25rem 0 1.5rem; }
+        .pricing-list { list-style: none; padding: 0; margin: 1.15rem 0 1.5rem; }
         .pricing-list li {
             display: flex;
             align-items: center;
@@ -640,7 +766,8 @@
                 transform: none !important;
                 transition: none !important;
             }
-            .js-anim .hero-float-card.is-visible { animation: none !important; }
+            .js-anim .hero-float-card.is-visible,
+            .js-anim .pricing-tag-card { animation: none !important; }
         }
 
         @media (min-width: 992px) and (max-width: 1199.98px) {
@@ -696,7 +823,7 @@
             .hero-float-card { padding: 0.7rem 0.85rem; }
             .showcase-card { padding: 1.5rem 1.15rem 0; min-height: 330px; }
             .sc-sms .sc-sheet-back, .sc-sms .sc-sheet-front { width: 88%; }
-            .pricing-card { padding: 1.5rem; }
+            .pricing-tag-card { padding: 2.3rem 1.35rem 1.5rem; }
             .code-panel { padding: 1rem; font-size: 0.75rem; }
             .cta-band { padding: 3.25rem 0; }
         }
@@ -969,7 +1096,7 @@
             <h2 class="section-title">Everything You Need to Send at Scale</h2>
         </div>
         <div class="chevron-board">
-            <div class="chevron-row">
+            <div class="chevron-row chev-row-cool">
                 <div class="chev-step chev-1">
                     <div class="chev-kicker"><i class="bi bi-upload"></i> Step 1</div>
                     <h5>Import Contacts</h5>
@@ -986,7 +1113,7 @@
                     <p>Schedule both SMS and Email campaigns for any future date and time—processed automatically every minute.</p>
                 </div>
             </div>
-            <div class="chevron-row">
+            <div class="chevron-row chev-row-warm">
                 <div class="chev-step chev-1">
                     <div class="chev-kicker"><i class="bi bi-code-slash"></i> Step 4</div>
                     <h5>Unified REST API</h5>
@@ -1016,56 +1143,68 @@
         </div>
         <div class="row g-4 justify-content-center">
             <div class="col-md-6 col-lg-3">
-                <div class="pricing-card">
-                    <h5 class="fw-bold">Starter</h5>
-                    <div class="price-val my-3">$2 <span>/ 100 credits</span></div>
-                    <p class="text-muted small">Ideal for testing SMS &amp; Email.</p>
-                    <ul class="pricing-list">
-                        <li><i class="bi bi-check-circle-fill"></i> 100 SMS or Email credits</li>
-                        <li><i class="bi bi-check-circle-fill"></i> CSV contact upload</li>
-                        <li><i class="bi bi-check-circle-fill"></i> REST API access</li>
-                    </ul>
-                    <a href="/accounts/register/" class="btn btn-navy w-100">Get Started</a>
+                <div class="tag-hang-wrap">
+                    <div class="pricing-tag-card tag-sky">
+                        <span class="tag-hole" aria-hidden="true"></span>
+                        <h5 class="fw-bold">Starter</h5>
+                        <div class="price-val my-2">$2 <span>/ 100 credits</span></div>
+                        <p class="text-muted small">Ideal for testing SMS &amp; Email.</p>
+                        <ul class="pricing-list">
+                            <li><i class="bi bi-check-circle-fill"></i> 100 SMS or Email credits</li>
+                            <li><i class="bi bi-check-circle-fill"></i> CSV contact upload</li>
+                            <li><i class="bi bi-check-circle-fill"></i> REST API access</li>
+                        </ul>
+                        <a href="/accounts/register/" class="btn btn-navy w-100 mt-auto">Get Started</a>
+                    </div>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
-                <div class="pricing-card popular">
-                    <span class="popular-tag">Most Popular</span>
-                    <h5 class="fw-bold">Basic</h5>
-                    <div class="price-val my-3">$8 <span>/ 500 credits</span></div>
-                    <p class="text-muted small">Built for growing businesses.</p>
-                    <ul class="pricing-list">
-                        <li><i class="bi bi-check-circle-fill"></i> 500 SMS or Email credits</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Scheduled SMS &amp; Email</li>
-                        <li><i class="bi bi-check-circle-fill"></i> REST API access</li>
-                    </ul>
-                    <a href="/accounts/register/" class="btn btn-orange w-100">Get Started</a>
+                <div class="tag-hang-wrap">
+                    <div class="pricing-tag-card tag-coral">
+                        <span class="tag-hole" aria-hidden="true"></span>
+                        <span class="popular-tag">Most Popular</span>
+                        <h5 class="fw-bold">Basic</h5>
+                        <div class="price-val my-2">$8 <span>/ 500 credits</span></div>
+                        <p class="text-muted small">Built for growing businesses.</p>
+                        <ul class="pricing-list">
+                            <li><i class="bi bi-check-circle-fill"></i> 500 SMS or Email credits</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Scheduled SMS &amp; Email</li>
+                            <li><i class="bi bi-check-circle-fill"></i> REST API access</li>
+                        </ul>
+                        <a href="/accounts/register/" class="btn btn-orange w-100 mt-auto">Get Started</a>
+                    </div>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
-                <div class="pricing-card">
-                    <h5 class="fw-bold">Pro</h5>
-                    <div class="price-val my-3">$14 <span>/ 1,000 credits</span></div>
-                    <p class="text-muted small">For high-volume outreach.</p>
-                    <ul class="pricing-list">
-                        <li><i class="bi bi-check-circle-fill"></i> 1,000 SMS or Email credits</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Scheduled SMS &amp; Email</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Full delivery logs</li>
-                    </ul>
-                    <a href="/accounts/register/" class="btn btn-navy w-100">Get Started</a>
+                <div class="tag-hang-wrap">
+                    <div class="pricing-tag-card tag-mint">
+                        <span class="tag-hole" aria-hidden="true"></span>
+                        <h5 class="fw-bold">Pro</h5>
+                        <div class="price-val my-2">$14 <span>/ 1,000 credits</span></div>
+                        <p class="text-muted small">For high-volume outreach.</p>
+                        <ul class="pricing-list">
+                            <li><i class="bi bi-check-circle-fill"></i> 1,000 SMS or Email credits</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Scheduled SMS &amp; Email</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Full delivery logs</li>
+                        </ul>
+                        <a href="/accounts/register/" class="btn w-100 mt-auto text-white fw-bold rounded-pill" style="background:#059669;">Get Started</a>
+                    </div>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
-                <div class="pricing-card">
-                    <h5 class="fw-bold">Business</h5>
-                    <div class="price-val my-3">$60 <span>/ 5,000 credits</span></div>
-                    <p class="text-muted small">Best per-credit rate at scale.</p>
-                    <ul class="pricing-list">
-                        <li><i class="bi bi-check-circle-fill"></i> 5,000 SMS or Email credits</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Scheduled SMS &amp; Email</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Full API &amp; group tools</li>
-                    </ul>
-                    <a href="/accounts/register/" class="btn btn-navy w-100">Get Started</a>
+                <div class="tag-hang-wrap">
+                    <div class="pricing-tag-card tag-ocean">
+                        <span class="tag-hole" aria-hidden="true"></span>
+                        <h5 class="fw-bold">Business</h5>
+                        <div class="price-val my-2">$60 <span>/ 5,000 credits</span></div>
+                        <p class="text-muted small">Best per-credit rate at scale.</p>
+                        <ul class="pricing-list">
+                            <li><i class="bi bi-check-circle-fill"></i> 5,000 SMS or Email credits</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Scheduled SMS &amp; Email</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Full API &amp; group tools</li>
+                        </ul>
+                        <a href="/accounts/register/" class="btn btn-orange w-100 mt-auto">Get Started</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1227,8 +1366,7 @@
             '.stats-strip .col-6',
             '#channels .showcase-card',
             '#features .chevron-row',
-            '#pricing .pricing-card',
-            '#pricing .pricing-card',
+            '#pricing .tag-hang-wrap',
             '#api .col-lg-5, #api .col-lg-7',
             '.cta-band .container > *',
         ];
