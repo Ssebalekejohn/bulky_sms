@@ -11,5 +11,8 @@ urlpatterns = [
     path('contacts/', views.email_contact_list, name='email_contact_list'),
     path('contacts/<int:pk>/delete/', views.delete_email_contact, name='delete_email_contact'),
     path('contacts/upload/', views.upload_email_contacts, name='upload_email_contacts'),
+    path('domains/', views.sender_domains, name='sender_domains'),
+    path('domains/<int:pk>/verify/', views.verify_sender_domain, name='verify_sender_domain'),
+    path('domains/<int:pk>/delete/', views.delete_sender_domain, name='delete_sender_domain'),
     path('history/', views.email_history, name='email_history'),
 ]

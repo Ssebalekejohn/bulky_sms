@@ -38,6 +38,13 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">From Email</label>
                             <input type="email" name="from_email" class="form-control" value="{{ form.from_email.value|default:'' }}">
+                            <div class="form-text">
+                                {% if verified_domains %}
+                                Verified: {% for d in verified_domains %}<span class="badge bg-success-subtle text-success">@{{ d.domain }}</span> {% endfor %}
+                                {% else %}
+                                <a href="{% url 'sender_domains' %}">Verify your domain</a> to send directly from it; unverified addresses use Reply-To.
+                                {% endif %}
+                            </div>
                             {% for err in form.from_email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
                         </div>
                     </div>

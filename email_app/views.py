@@ -9,8 +9,11 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from billing.models import CreditBalance
-from .models import EmailCampaign, EmailRecipient, EmailContact, EmailLog
-from .forms import QuickEmailForm, EmailCampaignForm, EmailCSVUploadForm, EmailContactForm
+from .domains import generate_dkim_keypair, verify_domain_dns
+from .models import EmailCampaign, EmailRecipient, EmailContact, EmailLog, SenderDomain
+from .forms import (
+    QuickEmailForm, EmailCampaignForm, EmailCSVUploadForm, EmailContactForm, SenderDomainForm
+)
 from .tasks import send_email_campaign_task
 
 
@@ -47,6 +50,7 @@ def email_dashboard(request):
 @login_required
 def quick_email(request):
     balance, _ = CreditBalance.objects.get_or_create(user=request.user)
+    verified_domains = SenderDomain.objects.filter(user=request.user, is_verified=True)
     if request.method == 'POST':
         form = QuickEmailForm(request.POST)
         if form.is_valid():
@@ -55,7 +59,9 @@ def quick_email(request):
             ))
             if balance.credits < len(emails):
                 messages.error(request, f'Insufficient credits. Need {len(emails)}, have {balance.credits}.')
-                return render(request, 'email_app/quick_email.html', {'form': form, 'balance': balance})
+                return render(request, 'email_app/quick_email.html', {
+                    'form': form, 'balance': balance, 'verified_domains': verified_domains,
+                })
 
             scheduled_at = form.cleaned_data.get('scheduled_at')
             with transaction.atomic():
@@ -83,7 +89,9 @@ def quick_email(request):
             return redirect('email_campaign_list')
     else:
         form = QuickEmailForm()
-    return render(request, 'email_app/quick_email.html', {'form': form, 'balance': balance})
+    return render(request, 'email_app/quick_email.html', {
+        'form': form, 'balance': balance, 'verified_domains': verified_domains,
+    })
 
 
 @login_required
@@ -104,6 +112,7 @@ def create_email_campaign(request):
     balance, _ = CreditBalance.objects.get_or_create(user=request.user)
     contacts = EmailContact.objects.filter(user=request.user)
     groups = contacts.values_list('group', flat=True).distinct().exclude(group='')
+    verified_domains = SenderDomain.objects.filter(user=request.user, is_verified=True)
 
     if request.method == 'POST':
         form = EmailCampaignForm(request.POST)
@@ -147,7 +156,10 @@ def create_email_campaign(request):
             return redirect('email_campaign_list')
     else:
         form = EmailCampaignForm()
-    return render(request, 'email_app/create_campaign.html', {'form': form, 'contacts': contacts, 'groups': groups, 'balance': balance})
+    return render(request, 'email_app/create_campaign.html', {
+        'form': form, 'contacts': contacts, 'groups': groups, 'balance': balance,
+        'verified_domains': verified_domains,
+    })
 
 
 @login_required
@@ -265,3 +277,57 @@ def upload_email_contacts(request):
 def email_history(request):
     logs = EmailLog.objects.filter(user=request.user)
     return render(request, 'email_app/history.html', {'logs': logs})
+
+
+@login_required
+def sender_domains(request):
+    domains = SenderDomain.objects.filter(user=request.user)
+    if request.method == 'POST':
+        form = SenderDomainForm(request.POST)
+        if form.is_valid():
+            domain_name = form.cleaned_data['domain']
+            if SenderDomain.objects.filter(user=request.user, domain=domain_name).exists():
+                messages.warning(request, f'{domain_name} is already in your sending domains.')
+            elif SenderDomain.objects.filter(domain=domain_name, is_verified=True).exclude(user=request.user).exists():
+                messages.error(request, f'{domain_name} is already verified by another account.')
+            else:
+                private_pem, public_txt = generate_dkim_keypair()
+                SenderDomain.objects.create(
+                    user=request.user,
+                    domain=domain_name,
+                    dkim_private_key=private_pem,
+                    dkim_public_key_txt=public_txt,
+                )
+                messages.success(request, f'Added {domain_name}. Add the DNS records below and click Verify DNS.')
+                return redirect('sender_domains')
+    else:
+        form = SenderDomainForm()
+    return render(request, 'email_app/domains.html', {
+        'domains': domains,
+        'form': form,
+    })
+
+
+@login_required
+def verify_sender_domain(request, pk):
+    domain_obj = get_object_or_404(SenderDomain, pk=pk, user=request.user)
+    if request.method == 'POST':
+        if SenderDomain.objects.filter(domain=domain_obj.domain, is_verified=True).exclude(pk=domain_obj.pk).exists():
+            messages.error(request, f'{domain_obj.domain} is already verified by another account.')
+            return redirect('sender_domains')
+        ok, details = verify_domain_dns(domain_obj)
+        if ok:
+            messages.success(request, f'{domain_obj.domain} is verified! You can now send directly from @{domain_obj.domain}.')
+        else:
+            messages.warning(request, f'{domain_obj.domain} DNS not ready yet: {"; ".join(details["errors"])}')
+    return redirect('sender_domains')
+
+
+@login_required
+def delete_sender_domain(request, pk):
+    if request.method == 'POST':
+        domain_obj = get_object_or_404(SenderDomain, pk=pk, user=request.user)
+        name = domain_obj.domain
+        domain_obj.delete()
+        messages.success(request, f'Removed {name}.')
+    return redirect('sender_domains')

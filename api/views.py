@@ -9,9 +9,11 @@ from .serializers import (
     SendSMSSerializer, SMSCampaignSerializer, ContactSerializer,
     SMSLogSerializer, CreditBalanceSerializer, TransactionSerializer,
     SendEmailSerializer, EmailCampaignSerializer, EmailContactSerializer, EmailLogSerializer,
+    SenderDomainSerializer,
 )
 from sms.models import SMSCampaign, SMSRecipient, Contact, SMSLog
-from email_app.models import EmailCampaign, EmailRecipient, EmailContact, EmailLog
+from email_app.domains import generate_dkim_keypair, verify_domain_dns
+from email_app.models import EmailCampaign, EmailRecipient, EmailContact, EmailLog, SenderDomain
 from billing.models import CreditBalance, Transaction
 
 
@@ -231,3 +233,51 @@ class EmailLogListView(generics.ListAPIView):
 
     def get_queryset(self):
         return EmailLog.objects.filter(user=self.request.user)
+
+
+class SenderDomainListCreateView(generics.ListCreateAPIView):
+    authentication_classes = API_AUTH
+    permission_classes = [IsAuthenticated]
+    serializer_class = SenderDomainSerializer
+
+    def get_queryset(self):
+        return SenderDomain.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        private_pem, public_txt = generate_dkim_keypair()
+        serializer.save(
+            user=self.request.user,
+            dkim_private_key=private_pem,
+            dkim_public_key_txt=public_txt,
+        )
+
+
+class SenderDomainDetailView(generics.RetrieveDestroyAPIView):
+    authentication_classes = API_AUTH
+    permission_classes = [IsAuthenticated]
+    serializer_class = SenderDomainSerializer
+
+    def get_queryset(self):
+        return SenderDomain.objects.filter(user=self.request.user)
+
+
+class VerifySenderDomainView(APIView):
+    authentication_classes = API_AUTH
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            domain_obj = SenderDomain.objects.get(pk=pk, user=request.user)
+        except SenderDomain.DoesNotExist:
+            return Response({'error': 'Sending domain not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if SenderDomain.objects.filter(domain=domain_obj.domain, is_verified=True).exclude(pk=domain_obj.pk).exists():
+            return Response(
+                {'error': 'This domain is already verified by another account.'},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        ok, details = verify_domain_dns(domain_obj)
+        payload = SenderDomainSerializer(domain_obj).data
+        payload['errors'] = details['errors']
+        return Response(payload, status=status.HTTP_200_OK if ok else status.HTTP_200_OK)

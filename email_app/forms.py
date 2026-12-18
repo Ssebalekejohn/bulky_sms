@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.utils import timezone
+from .domains import normalize_domain
 from .models import EmailCampaign, EmailContact
 
 
@@ -68,3 +69,13 @@ class EmailContactForm(forms.ModelForm):
     class Meta:
         model = EmailContact
         fields = ('name', 'email', 'group')
+
+
+class SenderDomainForm(forms.Form):
+    domain = forms.CharField(
+        max_length=253,
+        widget=forms.TextInput(attrs={'placeholder': 'hisdomain.com'}),
+    )
+
+    def clean_domain(self):
+        return normalize_domain(self.cleaned_data.get('domain', ''))

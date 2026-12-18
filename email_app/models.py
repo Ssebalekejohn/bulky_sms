@@ -81,3 +81,38 @@ class EmailContact(models.Model):
 
     def __str__(self):
         return f'{self.name} <{self.email}>'
+
+
+class SenderDomain(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sender_domains')
+    domain = models.CharField(max_length=253)
+    dkim_selector = models.CharField(max_length=63, default='wamz')
+    dkim_private_key = models.TextField()
+    dkim_public_key_txt = models.TextField()
+    spf_verified = models.BooleanField(default=False)
+    dkim_verified = models.BooleanField(default=False)
+    is_verified = models.BooleanField(default=False)
+    last_checked_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'domain')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        status = 'verified' if self.is_verified else 'pending'
+        return f'{self.domain} ({status})'
+
+    @property
+    def dkim_host(self):
+        return f'{self.dkim_selector}._domainkey'
+
+    @property
+    def dkim_fqdn(self):
+        return f'{self.dkim_selector}._domainkey.{self.domain}'
+
+    @property
+    def expected_spf(self):
+        from .domains import spf_record_value
+        return spf_record_value()

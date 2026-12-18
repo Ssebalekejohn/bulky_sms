@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}Sending Domains - BulkSMS &amp; Email{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--teal-900);">Sending Domains</h4>
+        <p class="text-muted small mb-0">Verify your own domain so emails send directly from <code>noreply@yourdomain.com</code> with your own DKIM signature.</p>
+    </div>
+    <a href="{% url 'quick_email' %}" class="btn btn-coral btn-sm px-3 py-2">
+        <i class="bi bi-envelope-plus me-1"></i>Send Email
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-plus-circle me-2" style="color:var(--coral-500);"></i>Add Custom Domain</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Domain Name</label>
+                        <input type="text" name="domain" class="form-control" placeholder="hisdomain.com" value="{{ form.domain.value|default:'' }}" required>
+                        <div class="form-text">Enter your bare domain without <code>https://</code> or <code>@</code>.</div>
+                        {% for err in form.domain.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-teal w-100">
+                        <i class="bi bi-shield-plus me-1"></i>Generate DNS Records
+                    </button>
+                </form>
+                <hr class="my-3">
+                <div class="small text-muted">
+                    <div class="fw-semibold mb-1" style="color:var(--teal-900);">How it works:</div>
+                    <ol class="ps-3 mb-0">
+                        <li>Add your domain above.</li>
+                        <li>Copy the <strong>SPF</strong> and <strong>DKIM</strong> TXT records into your DNS provider.</li>
+                        <li>Click <strong>Verify DNS</strong>. Once verified, use any <code>@yourdomain.com</code> address as your From Email.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        {% for d in domains %}
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-globe2" style="color:var(--teal-700);"></i>
+                    <span class="fw-bold">{{ d.domain }}</span>
+                    {% if d.is_verified %}
+                    <span class="badge rounded-pill bg-success"><i class="bi bi-check-circle me-1"></i>Verified</span>
+                    {% else %}
+                    <span class="badge rounded-pill bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pending DNS</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex gap-2">
+                    <form method="post" action="{% url 'verify_sender_domain' d.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-teal px-3">
+                            <i class="bi bi-arrow-repeat me-1"></i>Verify DNS
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'delete_sender_domain' d.pk %}" onsubmit="return confirm('Remove {{ d.domain }}?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge {% if d.spf_verified %}bg-success-subtle text-success border border-success-subtle{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                        SPF: {% if d.spf_verified %}Verified{% else %}Pending{% endif %}
+                    </span>
+                    <span class="badge {% if d.dkim_verified %}bg-success-subtle text-success border border-success-subtle{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                        DKIM: {% if d.dkim_verified %}Verified{% else %}Pending{% endif %}
+                    </span>
+                    {% if d.last_checked_at %}
+                    <span class="text-muted small ms-auto">Checked {{ d.last_checked_at|timesince }} ago</span>
+                    {% endif %}
+                </div>
+
+                {% if d.last_error and not d.is_verified %}
+                <div class="alert alert-warning py-2 px-3 small mb-3">
+                    <i class="bi bi-exclamation-triangle me-1"></i>{{ d.last_error }}
+                </div>
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Type</th>
+                                <th>Host / Name</th>
+                                <th>Value</th>
+                                <th class="text-end">Copy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-light text-dark border">TXT</span></td>
+                                <td class="font-monospace small">@</td>
+                                <td class="font-monospace small text-break">{{ d.expected_spf }}</td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 copy-dns" data-copy="{{ d.expected_spf }}">Copy</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-light text-dark border">TXT</span></td>
+                                <td class="font-monospace small">{{ d.dkim_host }}</td>
+                                <td class="font-monospace small text-break">{{ d.dkim_public_key_txt }}</td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 copy-dns" data-copy="{{ d.dkim_public_key_txt }}">Copy</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card">
+            <div class="card-body text-center py-5 text-muted">
+                <i class="bi bi-globe2 fs-1 d-block mb-2" style="color:var(--teal-700);"></i>
+                <h6 class="fw-semibold" style="color:var(--teal-900);">No custom sending domains yet</h6>
+                <p class="small mb-0">Add a domain on the left to send from <code>noreply@yourdomain.com</code>, or keep using the platform default sender with <code>Reply-To</code>.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('.copy-dns').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+        const val = btn.dataset.copy;
+        try {
+            await navigator.clipboard.writeText(val);
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = orig; }, 1500);
+        } catch (e) {}
+    });
+});
+</script>
+{% endblock %}

@@ -4,7 +4,7 @@ from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 from billing.models import CreditBalance
 from sms.models import Contact, SMSLog
-from email_app.models import EmailContact
+from email_app.models import EmailContact, SenderDomain
 
 User = get_user_model()
 
@@ -37,3 +37,29 @@ class APITests(TestCase):
         self.assertEqual(resp.status_code, 201)
         self.assertEqual(resp.data['recipients'], 1)
         mock_delay.assert_called_once()
+
+    @override_settings(DEFAULT_FROM_EMAIL='noreply@wamz.site')
+    def test_api_sender_domain_lifecycle_and_private_key_hidden(self):
+        resp = self.client.post('/api/v1/email/domains/', {'domain': 'clientbrand.com'}, format='json')
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(resp.data['domain'], 'clientbrand.com')
+        self.assertEqual(resp.data['expected_spf'], 'v=spf1 include:wamz.site ~all')
+        self.assertNotIn('dkim_private_key', resp.data)
+        dom_id = resp.data['id']
+        dkim_txt = resp.data['dkim_public_key_txt']
+
+        def fake_txt(qname, resolver=None):
+            if qname == 'clientbrand.com':
+                return ['v=spf1 include:wamz.site ~all']
+            if qname == f'wamz._domainkey.clientbrand.com':
+                return [dkim_txt]
+            return []
+
+        with patch('email_app.domains._lookup_txt_records', side_effect=fake_txt):
+            vresp = self.client.post(f'/api/v1/email/domains/{dom_id}/verify/', format='json')
+        self.assertEqual(vresp.status_code, 200)
+        self.assertTrue(vresp.data['is_verified'])
+
+        dresp = self.client.delete(f'/api/v1/email/domains/{dom_id}/')
+        self.assertEqual(dresp.status_code, 204)
+        self.assertFalse(SenderDomain.objects.filter(pk=dom_id).exists())

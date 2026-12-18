@@ -1,10 +1,11 @@
 from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from billing.models import CreditBalance
-from .models import EmailCampaign, EmailRecipient, EmailContact, EmailLog
+from .domains import generate_dkim_keypair
+from .models import EmailCampaign, EmailRecipient, EmailContact, EmailLog, SenderDomain
 from .tasks import send_email_campaign_task
 
 User = get_user_model()
@@ -116,3 +117,103 @@ class EmailFlowTests(TestCase):
         self.assertEqual(msg.from_email, '"BulkSMS (wamz.site)" <noreply@wamz.site>')
         self.assertIn('@wamz.site>', msg.extra_headers['Message-ID'])
         self.assertEqual(msg.extra_headers['Reply-To'], 'support@wamz.site')
+
+    @override_settings(DEFAULT_FROM_EMAIL='noreply@wamz.site')
+    def test_add_verify_and_delete_sender_domain_web(self):
+        resp = self.client.post(reverse('sender_domains'), {'domain': 'https://HisDomain.com/'})
+        self.assertRedirects(resp, reverse('sender_domains'))
+        domain_obj = SenderDomain.objects.get(user=self.user, domain='hisdomain.com')
+        self.assertFalse(domain_obj.is_verified)
+        self.assertIn('v=DKIM1; h=sha256; k=rsa; p=', domain_obj.dkim_public_key_txt)
+
+        def fake_txt(qname, resolver=None):
+            if qname == 'hisdomain.com':
+                return ['v=spf1 include:wamz.site ~all']
+            if qname == domain_obj.dkim_fqdn:
+                return [domain_obj.dkim_public_key_txt]
+            return []
+
+        with patch('email_app.domains._lookup_txt_records', side_effect=fake_txt):
+            resp_verify = self.client.post(reverse('verify_sender_domain', args=[domain_obj.pk]))
+        self.assertRedirects(resp_verify, reverse('sender_domains'))
+        domain_obj.refresh_from_db()
+        self.assertTrue(domain_obj.spf_verified)
+        self.assertTrue(domain_obj.dkim_verified)
+        self.assertTrue(domain_obj.is_verified)
+
+        resp_del = self.client.post(reverse('delete_sender_domain', args=[domain_obj.pk]))
+        self.assertRedirects(resp_del, reverse('sender_domains'))
+        self.assertFalse(SenderDomain.objects.filter(pk=domain_obj.pk).exists())
+
+    @override_settings(
+        DEFAULT_FROM_EMAIL='noreply@wamz.site',
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+    )
+    def test_verified_domain_sends_direct_from_address_and_valid_dkim_signature(self):
+        import dkim
+        from django.core import mail
+
+        priv_pem, pub_txt = generate_dkim_keypair()
+        SenderDomain.objects.create(
+            user=self.user,
+            domain='hisdomain.com',
+            dkim_selector='wamz',
+            dkim_private_key=priv_pem,
+            dkim_public_key_txt=pub_txt,
+            spf_verified=True,
+            dkim_verified=True,
+            is_verified=True,
+        )
+        campaign = EmailCampaign.objects.create(
+            user=self.user,
+            name='Custom Domain Campaign',
+            subject='Verified Sender',
+            body_text='Hello from custom domain',
+            from_name='His Brand',
+            from_email='noreply@hisdomain.com',
+            total_recipients=1,
+            status='sending',
+        )
+        EmailRecipient.objects.create(campaign=campaign, email='customer@example.com')
+
+        send_email_campaign_task(campaign.id)
+
+        self.assertEqual(len(mail.outbox), 1)
+        sent_msg = mail.outbox[0]
+        self.assertEqual(sent_msg.from_email, 'His Brand <noreply@hisdomain.com>')
+        self.assertIn('@hisdomain.com>', sent_msg.extra_headers['Message-ID'])
+        signed_bytes = sent_msg.message().as_bytes(linesep='\r\n')
+        verified = dkim.verify(
+            signed_bytes,
+            dnsfunc=lambda qname, **kw: pub_txt.encode('ascii'),
+        )
+        self.assertTrue(verified)
+
+    @override_settings(DEFAULT_FROM_EMAIL='noreply@wamz.site')
+    def test_unverified_domain_falls_back_to_default_from_with_reply_to(self):
+        priv_pem, pub_txt = generate_dkim_keypair()
+        SenderDomain.objects.create(
+            user=self.user,
+            domain='hisdomain.com',
+            dkim_private_key=priv_pem,
+            dkim_public_key_txt=pub_txt,
+            is_verified=False,
+        )
+        campaign = EmailCampaign.objects.create(
+            user=self.user,
+            name='Unverified Campaign',
+            subject='Fallback Check',
+            body_text='Hello',
+            from_email='noreply@hisdomain.com',
+            total_recipients=1,
+            status='sending',
+        )
+        EmailRecipient.objects.create(campaign=campaign, email='customer@example.com')
+
+        with patch('email_app.gateway.send_email', return_value={'success': True}) as mock_send:
+            send_email_campaign_task(campaign.id)
+
+        _, kwargs = mock_send.call_args
+        self.assertEqual(kwargs['from_email'], 'noreply@wamz.site')
+        self.assertEqual(kwargs['reply_to'], 'noreply@hisdomain.com')
+        self.assertNotIn('dkim_private_key', kwargs)

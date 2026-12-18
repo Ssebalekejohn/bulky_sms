@@ -6,7 +6,7 @@ from django.db import transaction
 
 @shared_task(bind=True, max_retries=3)
 def send_email_campaign_task(self, campaign_id):
-    from .models import EmailCampaign, EmailRecipient, EmailLog
+    from .models import EmailCampaign, EmailRecipient, EmailLog, SenderDomain
     from .gateway import send_email
     from billing.models import CreditBalance, Transaction
 
@@ -35,15 +35,36 @@ def send_email_campaign_task(self, campaign_id):
         campaign.status = 'sending'
         campaign.save(update_fields=['status'])
 
-    from_email = settings.DEFAULT_FROM_EMAIL
+    requested_from = (campaign.from_email or '').strip()
+    requested_domain = requested_from.rsplit('@', 1)[1].lower() if '@' in requested_from else ''
+    verified_domain = None
+    if requested_domain:
+        verified_domain = SenderDomain.objects.filter(
+            user=campaign.user,
+            domain=requested_domain,
+            is_verified=True,
+        ).first()
+
+    if verified_domain:
+        from_email = requested_from
+        reply_to = campaign.reply_to or None
+        dkim_domain = verified_domain.domain
+        dkim_selector = verified_domain.dkim_selector
+        dkim_private_key = verified_domain.dkim_private_key
+    else:
+        from_email = settings.DEFAULT_FROM_EMAIL
+        reply_to = campaign.reply_to or requested_from or campaign.user.email or None
+        dkim_domain = None
+        dkim_selector = None
+        dkim_private_key = None
+
     from_name = campaign.from_name or campaign.user.get_full_name() or campaign.user.username
-    reply_to = campaign.reply_to or campaign.from_email or campaign.user.email or None
     newly_sent = 0
     logs_to_create = []
 
     try:
         for recipient in pending_recipients:
-            result = send_email(
+            send_kwargs = dict(
                 to_email=recipient.email,
                 subject=campaign.subject,
                 body_text=campaign.body_text,
@@ -52,6 +73,13 @@ def send_email_campaign_task(self, campaign_id):
                 from_name=from_name,
                 reply_to=reply_to,
             )
+            if dkim_domain and dkim_private_key:
+                send_kwargs.update(
+                    dkim_domain=dkim_domain,
+                    dkim_selector=dkim_selector,
+                    dkim_private_key=dkim_private_key,
+                )
+            result = send_email(**send_kwargs)
             if result['success']:
                 recipient.status = 'sent'
                 recipient.sent_at = timezone.now()

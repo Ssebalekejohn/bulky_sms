@@ -1,7 +1,8 @@
 from django.utils import timezone
 from rest_framework import serializers
 from sms.models import SMSCampaign, SMSRecipient, Contact, SMSLog
-from email_app.models import EmailCampaign, EmailRecipient, EmailContact, EmailLog
+from email_app.domains import normalize_domain
+from email_app.models import EmailCampaign, EmailRecipient, EmailContact, EmailLog, SenderDomain
 from billing.models import CreditBalance, Transaction
 
 
@@ -134,3 +135,35 @@ class EmailLogSerializer(serializers.ModelSerializer):
     class Meta:
         model = EmailLog
         fields = ('id', 'to_email', 'subject', 'status', 'credits_used', 'source', 'created_at')
+
+
+class SenderDomainSerializer(serializers.ModelSerializer):
+    dkim_host = serializers.ReadOnlyField()
+    dkim_fqdn = serializers.ReadOnlyField()
+    expected_spf = serializers.ReadOnlyField()
+
+    class Meta:
+        model = SenderDomain
+        fields = (
+            'id', 'domain', 'dkim_selector', 'dkim_host', 'dkim_fqdn',
+            'dkim_public_key_txt', 'expected_spf', 'spf_verified',
+            'dkim_verified', 'is_verified', 'last_checked_at', 'last_error', 'created_at',
+        )
+        read_only_fields = (
+            'id', 'dkim_selector', 'dkim_host', 'dkim_fqdn', 'dkim_public_key_txt',
+            'expected_spf', 'spf_verified', 'dkim_verified', 'is_verified',
+            'last_checked_at', 'last_error', 'created_at',
+        )
+
+    def validate_domain(self, value):
+        try:
+            domain = normalize_domain(value)
+        except Exception as exc:
+            raise serializers.ValidationError(getattr(exc, 'message', str(exc)))
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            if SenderDomain.objects.filter(user=request.user, domain=domain).exists():
+                raise serializers.ValidationError('Domain already exists on your account.')
+            if SenderDomain.objects.filter(domain=domain, is_verified=True).exclude(user=request.user).exists():
+                raise serializers.ValidationError('This domain is already verified by another account.')
+        return domain
