@@ -145,9 +145,9 @@
             background: linear-gradient(125deg, #031b20 0%, #074650 50%, #0e7c86 100%);
             position: relative;
             overflow: hidden;
-            padding: 2.75rem 0 0;
+            padding: 2.25rem 0 0;
         }
-        .hero-copy { padding-bottom: 3rem; }
+        .hero-copy { padding-bottom: 2.75rem; }
         .hero::before {
             content: '';
             position: absolute;
@@ -160,36 +160,36 @@
         .channel-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.45rem;
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.22);
             color: #fff;
-            padding: 0.4rem 0.95rem;
+            padding: 0.35rem 0.85rem;
             border-radius: 999px;
-            font-size: 0.84rem;
+            font-size: 0.78rem;
             font-weight: 600;
-            margin-bottom: 1.35rem;
+            margin-bottom: 1rem;
         }
         .channel-pill i { color: #ff9f43; }
         .hero-title {
-            font-size: clamp(1.95rem, 6vw, 3.85rem);
+            font-size: clamp(1.5rem, 2.8vw, 2.65rem);
             font-weight: 800;
             color: #fff;
-            line-height: 1.1;
-            letter-spacing: -0.025em;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
         }
         .hero-subtitle {
-            color: rgba(255, 255, 255, 0.88);
-            font-size: 1.12rem;
-            line-height: 1.65;
-            max-width: 530px;
+            color: rgba(255, 255, 255, 0.86);
+            font-size: clamp(0.92rem, 1.15vw, 1.04rem);
+            line-height: 1.58;
+            max-width: 510px;
         }
         .btn-hero-outline {
             border: 1.5px solid rgba(255, 255, 255, 0.45);
             color: #fff;
             border-radius: 999px;
             font-weight: 600;
-            padding: 0.72rem 1.45rem;
+            padding: 0.65rem 1.35rem;
             background: rgba(255, 255, 255, 0.06);
         }
         .btn-hero-outline:hover {
@@ -200,10 +200,10 @@
         .hero-trust {
             display: flex;
             flex-wrap: wrap;
-            gap: 1.25rem;
-            margin-top: 1.75rem;
+            gap: 0.65rem 1.15rem;
+            margin-top: 1.4rem;
             color: rgba(255, 255, 255, 0.78);
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             font-weight: 500;
         }
         .hero-trust i { color: #ff9f43; margin-right: 0.35rem; }
@@ -211,8 +211,8 @@
         /* Hero transparent PNG smartphone + floating SMS & Email cards */
         .hero-stage {
             position: relative;
-            max-width: 660px;
-            min-height: 460px;
+            max-width: 620px;
+            min-height: 440px;
             margin: 0 auto;
             display: flex;
             align-items: flex-end;
@@ -220,7 +220,7 @@
         }
         .hero-phone-img {
             width: 100%;
-            max-width: 430px;
+            max-width: 390px;
             height: auto;
             display: block;
             filter: drop-shadow(0 24px 48px rgba(2, 14, 28, 0.52));
@@ -230,22 +230,22 @@
         .hero-float-card {
             position: absolute;
             z-index: 2;
-            background: rgba(255, 255, 255, 0.84);
+            background: rgba(255, 255, 255, 0.86);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.65);
-            border-radius: 16px;
-            padding: 0.65rem 0.85rem 0.65rem 0.65rem;
-            box-shadow: 0 16px 36px rgba(2, 16, 32, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 0.6rem 0.8rem 0.6rem 0.6rem;
+            box-shadow: 0 16px 36px rgba(2, 16, 32, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
             display: flex;
             align-items: center;
-            gap: 0.65rem;
-            width: 210px;
+            gap: 0.6rem;
+            width: 205px;
         }
         .hfc-1 { top: 4%; left: 0; }
         .hfc-2 { top: 10%; right: 0; }
-        .hfc-3 { top: 36%; left: -6px; }
-        .hfc-4 { top: 46%; right: 0; }
+        .hfc-3 { top: 38%; left: 0; }
+        .hfc-4 { top: 48%; right: 0; }
         .hero-float-icon {
             width: 42px;
             height: 42px;
@@ -519,40 +519,51 @@
         }
 
         @media (max-width: 1199.98px) {
+            .hero-stage { min-height: 400px; }
+            .hero-phone-img { max-width: 320px; }
+            .hero-float-card { width: 178px; padding: 0.55rem 0.65rem 0.55rem 0.55rem; }
+            .hero-float-icon { width: 36px; height: 36px; min-width: 36px; font-size: 1rem; }
+            .hero-float-card h6 { font-size: 0.78rem; }
+            .hero-float-card p { font-size: 0.68rem; }
+        }
+
+        @media (max-width: 991.98px) {
+            .hero { padding: 1.75rem 0 0; }
+            .hero-copy { text-align: center; padding-bottom: 1.25rem; }
+            .hero-subtitle { margin-left: auto; margin-right: auto; }
+            .hero-cta { justify-content: center; }
+            .hero-trust { justify-content: center; gap: 0.55rem 1rem; margin-top: 1.2rem; }
             .hero-stage {
                 min-height: auto;
-                flex-direction: column;
-                align-items: center;
-                gap: 0.9rem;
-                padding-bottom: 2rem;
-            }
-            .hero-phone-img { max-width: 300px; order: -1; }
-            .hero-cards-grid-fallback,
-            .hero-float-card {
-                position: static;
-                width: 100%;
-            }
-            .hero-stage {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 0.75rem;
                 align-items: stretch;
+                padding-bottom: 2rem;
             }
             .hero-phone-img {
                 grid-column: 1 / -1;
                 justify-self: center;
+                max-width: 245px;
+                order: -1;
             }
-        }
-
-        @media (max-width: 991.98px) {
-            .hero { padding: 2.75rem 0 0; }
-            .hero-copy { padding-bottom: 1.5rem; }
-            .section-pad { padding: 3.75rem 0; }
+            .hero-float-card {
+                position: static;
+                width: 100%;
+                animation: none !important;
+            }
+            .section-pad { padding: 3.5rem 0; }
         }
 
         @media (max-width: 575.98px) {
-            .hero-stage { grid-template-columns: 1fr; padding-bottom: 1.75rem; }
-            .hero-phone-img { max-width: 260px; }
+            .hero { padding: 1.35rem 0 0; }
+            .hero-title { font-size: 1.48rem; line-height: 1.18; }
+            .hero-subtitle { font-size: 0.92rem; }
+            .hero-cta .btn { width: 100%; }
+            .hero-trust { font-size: 0.8rem; }
+            .hero-stage { grid-template-columns: 1fr; gap: 0.55rem; padding-bottom: 1.75rem; }
+            .hero-phone-img { max-width: 215px; }
+            .hero-float-card { padding: 0.6rem 0.75rem; }
             .channel-card { padding: 1.4rem; }
             .pricing-card { padding: 1.5rem; }
             .code-panel { padding: 1rem; font-size: 0.75rem; }
@@ -609,18 +620,18 @@
 <section class="hero">
     <div class="container position-relative" style="z-index:1;">
         <div class="row align-items-end g-4">
-            <div class="col-lg-5 hero-copy">
+            <div class="col-lg-6 hero-copy">
                 <div class="channel-pill">
                     <i class="bi bi-chat-dots-fill"></i> Bulk SMS
                     <span class="opacity-50">&bull;</span>
                     <i class="bi bi-envelope-fill"></i> Bulk Email
                 </div>
-                <h1 class="hero-title mb-4">Your messages matter. Send SMS &amp; Email that get through.</h1>
+                <h1 class="hero-title mb-3">Your messages matter. Send SMS &amp; Email that get through.</h1>
                 <p class="hero-subtitle mb-4">
                     Send, automate, and reliably deliver business-critical Bulk SMS via UGSMS and rich HTML Email campaigns—all from one dashboard, shared credit wallet, and REST API.
                 </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="/accounts/register/" class="btn btn-orange px-4 py-2.5 fs-6">
+                <div class="d-flex flex-wrap gap-2 hero-cta">
+                    <a href="/accounts/register/" class="btn btn-orange px-4 py-2">
                         Create Free Account <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                     <a href="#channels" class="btn btn-hero-outline">
@@ -634,7 +645,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-7">
+            <div class="col-lg-6">
                 <div class="hero-stage">
                     <div class="hero-float-card hfc-1">
                         <div class="hero-float-icon"><i class="bi bi-chat-dots-fill"></i></div>
@@ -887,7 +898,7 @@
                     <div class="tab-pane fade show active" id="tab-sms" role="tabpanel">
                         <div class="code-panel">
                             <div class="code-c mb-2"># Send Bulk SMS via REST API</div>
-                            <div><span class="code-k">curl</span> -X POST http://127.0.0.1:8000/api/v1/sms/send/ \</div>
+                            <div><span class="code-k">curl</span> -X POST https://wamz.site/api/v1/sms/send/ \</div>
                             <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"X-API-Key: your-api-key"</span> \</div>
                             <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"Content-Type: application/json"</span> \</div>
                             <div class="ms-3"><span class="code-k">-d</span> <span class="code-s">'{</span></div>
@@ -903,7 +914,7 @@
                     <div class="tab-pane fade" id="tab-email" role="tabpanel">
                         <div class="code-panel">
                             <div class="code-c mb-2"># Send Bulk Email via REST API</div>
-                            <div><span class="code-k">curl</span> -X POST http://127.0.0.1:8000/api/v1/email/send/ \</div>
+                            <div><span class="code-k">curl</span> -X POST https://wamz.site/api/v1/email/send/ \</div>
                             <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"X-API-Key: your-api-key"</span> \</div>
                             <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"Content-Type: application/json"</span> \</div>
                             <div class="ms-3"><span class="code-k">-d</span> <span class="code-s">'{</span></div>
@@ -964,7 +975,7 @@
             <div class="col-lg-3">
                 <h6>Contact</h6>
                 <p class="small mb-1"><i class="bi bi-geo-alt me-2 text-warning"></i>Kampala, Uganda</p>
-                <p class="small mb-1"><i class="bi bi-envelope me-2 text-warning"></i>support@yourdomain.com</p>
+                <p class="small mb-1"><i class="bi bi-envelope me-2 text-warning"></i>support@wamz.site</p>
                 <p class="small mb-0"><i class="bi bi-shield-check me-2 text-warning"></i>SMS + Email Unified</p>
             </div>
         </div>
