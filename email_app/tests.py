@@ -59,7 +59,7 @@ class EmailFlowTests(TestCase):
         with patch('email_app.gateway.send_email', side_effect=[
             {'success': True},
             {'success': False, 'error': 'SMTP error'},
-        ]):
+        ]) as mock_send:
             send_email_campaign_task(campaign.id)
 
         campaign.refresh_from_db()
@@ -69,6 +69,9 @@ class EmailFlowTests(TestCase):
         self.assertEqual(campaign.failed_count, 1)
         self.assertEqual(self.balance.credits, 1)
         self.assertEqual(EmailLog.objects.filter(user=self.user).count(), 2)
+        _, kwargs = mock_send.call_args
+        self.assertEqual(kwargs['from_email'], 'noreply@yourdomain.com')
+        self.assertEqual(kwargs['reply_to'], 'bob@example.com')
 
     def test_email_contact_add_filter_and_delete(self):
         resp = self.client.post(reverse('email_contact_list'), {'email': 'sam@example.com', 'name': 'Sam', 'group': 'News'})

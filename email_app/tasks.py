@@ -1,4 +1,5 @@
 from celery import shared_task
+from django.conf import settings
 from django.utils import timezone
 from django.db import transaction
 
@@ -34,8 +35,9 @@ def send_email_campaign_task(self, campaign_id):
         campaign.status = 'sending'
         campaign.save(update_fields=['status'])
 
-    from_email = campaign.from_email or campaign.user.email
+    from_email = settings.DEFAULT_FROM_EMAIL
     from_name = campaign.from_name or campaign.user.get_full_name() or campaign.user.username
+    reply_to = campaign.reply_to or campaign.from_email or campaign.user.email or None
     newly_sent = 0
     logs_to_create = []
 
@@ -48,7 +50,7 @@ def send_email_campaign_task(self, campaign_id):
                 body_html=campaign.body_html or None,
                 from_email=from_email,
                 from_name=from_name,
-                reply_to=campaign.reply_to or None,
+                reply_to=reply_to,
             )
             if result['success']:
                 recipient.status = 'sent'
