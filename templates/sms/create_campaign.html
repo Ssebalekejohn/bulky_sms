@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Create Campaign - BulkSMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h4>Create Campaign</h4>
+    <span class="badge bg-primary fs-6"><i class="bi bi-coin me-1"></i>{{ balance.credits }} Credits</span>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post" id="campaignForm">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Campaign Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ form.name.value|default:'' }}" required>
+                        {% for err in form.name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Message</label>
+                        <textarea name="message" class="form-control" rows="5" id="messageText" maxlength="1600">{{ form.message.value|default:'' }}</textarea>
+                        <div class="form-text"><span id="charCount">0</span>/160 &bull; <span id="smsCount">1</span> part(s)</div>
+                        {% for err in form.message.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sender ID</label>
+                            <input type="text" name="sender_id" class="form-control" maxlength="11" value="{{ form.sender_id.value|default:'' }}">
+                            {% for err in form.sender_id.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Schedule (optional)</label>
+                            <input type="datetime-local" name="scheduled_at" class="form-control" value="{{ form.scheduled_at.value|default:'' }}">
+                            {% for err in form.scheduled_at.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    {% if groups %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Contact Groups</label>
+                        {% for group in groups %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="groups" value="{{ group }}" id="group_{{ forloop.counter }}">
+                            <label class="form-check-label" for="group_{{ forloop.counter }}">{{ group }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Manual Phone Numbers</label>
+                        <textarea name="manual_phones" class="form-control" rows="4"
+                            placeholder="+254712345678&#10;+254798765432"></textarea>
+                        <div class="form-text">One per line</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select Individual Contacts</label>
+                        <div style="max-height:200px;overflow-y:auto;border:1px solid #dee2e6;border-radius:6px;padding:8px;">
+                            {% for contact in contacts %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="phones" value="{{ contact.phone }}" id="c{{ contact.pk }}">
+                                <label class="form-check-label small" for="c{{ contact.pk }}">{{ contact.name|default:contact.phone }} <span class="text-muted">{{ contact.phone }}</span></label>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted small mb-0">No contacts. <a href="{% url 'upload_contacts' %}">Upload CSV</a></p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-megaphone me-1"></i>Launch Campaign</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const msgEl = document.getElementById('messageText');
+msgEl.addEventListener('input', () => {
+    const len = msgEl.value.length;
+    document.getElementById('charCount').textContent = len;
+    document.getElementById('smsCount').textContent = Math.max(1, Math.ceil(len / 160));
+});
+</script>
+{% endblock %}

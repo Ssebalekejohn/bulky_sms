@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Profile & API - BulkSMS{% endblock %}
+{% block content %}
+<h4 class="mb-4">Profile & API Settings</h4>
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">Profile</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        <input type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}"
+                               class="form-control {% if field.errors %}is-invalid{% endif %}"
+                               value="{{ field.value|default:'' }}">
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% for err in field.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">API Access</div>
+            <div class="card-body">
+                <p class="text-muted small">Use your API key to integrate BulkSMS into your applications.</p>
+                <label class="form-label fw-semibold">Your API Key</label>
+                {% if user.api_key %}
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control font-monospace" value="{{ user.api_key }}" id="apiKey" readonly>
+                    <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText(document.getElementById('apiKey').value)">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+                </div>
+                {% else %}
+                <p class="text-muted">No API key generated yet.</p>
+                {% endif %}
+                <form method="post" action="{% url 'regenerate_api_key' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning btn-sm"
+                            onclick="return confirm('This will invalidate your current key. Continue?')">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        {% if user.api_key %}Regenerate{% else %}Generate{% endif %} API Key
+                    </button>
+                </form>
+                <hr>
+                <h6>Quick API Reference</h6>
+                <pre class="bg-dark text-light p-3 rounded small" style="overflow-x:auto;">POST /api/v1/sms/send/
+X-API-Key: {{ user.api_key|default:"your-api-key" }}
+
+{
+  "to": ["+256700000000"],
+  "message": "Hello World",
+  "sender_id": "MyBrand"
+}</pre>
+                <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#fullApiDocs">
+                    <i class="bi bi-book me-1"></i>Full API Docs
+                </button>
+                <div class="collapse mt-3" id="fullApiDocs">
+                    <ul class="list-group list-group-flush small">
+                        <li class="list-group-item px-0"><code>POST /api/v1/sms/send/</code> &mdash; Send or schedule SMS</li>
+                        <li class="list-group-item px-0"><code>GET /api/v1/sms/campaigns/</code> &mdash; List SMS campaigns</li>
+                        <li class="list-group-item px-0"><code>GET /api/v1/sms/logs/</code> &mdash; SMS delivery logs</li>
+                        <li class="list-group-item px-0"><code>GET/POST /api/v1/contacts/</code> &mdash; Manage SMS contacts</li>
+                        <li class="list-group-item px-0"><code>POST /api/v1/email/send/</code> &mdash; Send or schedule email</li>
+                        <li class="list-group-item px-0"><code>GET /api/v1/email/campaigns/</code> &mdash; List email campaigns</li>
+                        <li class="list-group-item px-0"><code>GET /api/v1/billing/balance/</code> &mdash; Check credit balance</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up - BulkSMS &amp; Email{% endblock %}
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #031b20 0%, #074650 55%, #0e7c86 100%);
+        min-height: 100vh;
+    }
+    .auth-shell {
+        max-width: 980px;
+        margin: 2.5rem auto;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 28px 70px rgba(2, 16, 20, 0.45);
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.42);
+    }
+    .auth-brand-panel {
+        background: rgba(3, 27, 32, 0.78);
+        backdrop-filter: blur(14px);
+        color: #fff;
+        padding: 2.75rem 2.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+    }
+    .auth-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        color: #fff;
+    }
+    .auth-logo-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #ff5c1b;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .auth-logo-text { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .auth-logo-text span { color: #ff5c1b; }
+    .auth-feature-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.85);
+    }
+    .auth-feature-item i { color: #ff5c1b; font-size: 1.05rem; margin-top: 0.1rem; }
+    .auth-form-panel { padding: 2.5rem; }
+    .auth-title { font-weight: 800; color: #06353d; }
+    .form-control:focus {
+        border-color: #0e7c86;
+        box-shadow: 0 0 0 0.2rem rgba(14, 124, 134, 0.18);
+    }
+    .btn-coral {
+        background: #ff5c1b;
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 0.7rem 1.5rem;
+    }
+    .btn-coral:hover { background: #e0460a; color: #fff; }
+    .auth-link { color: #0e7c86; font-weight: 700; text-decoration: none; }
+    .auth-link:hover { color: #ff5c1b; }
+    .pw-rules ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
+    @media (max-width: 575.98px) {
+        .auth-shell { margin: 1.25rem auto; border-radius: 16px; }
+        .auth-form-panel { padding: 1.5rem 1.25rem; }
+    }
+</style>
+{% endblock %}
+{% block auth_content %}
+<div class="auth-shell">
+    <div class="row g-0">
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="auth-brand-panel">
+                <div>
+                    <a href="{% url 'landing' %}" class="auth-logo mb-4">
+                        <span class="auth-logo-mark"><i class="bi bi-chat-square-text-fill"></i></span>
+                        <span class="auth-logo-text">bulk<span>sms</span></span>
+                    </a>
+                    <h3 class="fw-bold mb-3" style="line-height:1.25;">Launch SMS &amp; Email campaigns in minutes.</h3>
+                    <p class="small mb-4" style="color:rgba(255,255,255,0.75);line-height:1.6;">
+                        Create your account to send bulk SMS through UGSMS, run HTML email campaigns, and automate via API.
+                    </p>
+                    <div class="auth-feature-item">
+                        <i class="bi bi-chat-dots-fill"></i>
+                        <span>UGSMS primary routing &amp; custom Sender IDs</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <i class="bi bi-envelope-paper-fill"></i>
+                        <span>Plain-text &amp; HTML email delivery included</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <i class="bi bi-upload"></i>
+                        <span>CSV contact imports &amp; scheduled campaigns</span>
+                    </div>
+                    <div class="auth-feature-item mb-0">
+                        <i class="bi bi-key-fill"></i>
+                        <span>Generate your API key from your profile</span>
+                    </div>
+                </div>
+                <div class="pt-4 border-top border-white border-opacity-10 small" style="color:rgba(255,255,255,0.65);">
+                    <i class="bi bi-check2-circle me-1"></i> Pay only for delivered messages
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="auth-form-panel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <a href="{% url 'landing' %}" class="text-decoration-none small fw-semibold" style="color:#476066;">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Home
+                    </a>
+                    <span class="badge rounded-pill" style="background:#fff1eb;color:#e0460a;">Free Account</span>
+                </div>
+
+                <h3 class="auth-title mb-1">Create Account</h3>
+                <p class="text-muted small mb-4">Set up your workspace for Bulk SMS and Bulk Email.</p>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 small" role="alert">
+                    {% for err in form.non_field_errors %}
+                    <div><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold small">Username *</label>
+                            <input type="text"
+                                   id="{{ form.username.id_for_label }}"
+                                   name="{{ form.username.html_name }}"
+                                   value="{{ form.username.value|default:'' }}"
+                                   class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                                   placeholder="e.g. acme_sms"
+                                   autocomplete="username"
+                                   required>
+                            {% for err in form.username.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold small">Email *</label>
+                            <input type="email"
+                                   id="{{ form.email.id_for_label }}"
+                                   name="{{ form.email.html_name }}"
+                                   value="{{ form.email.value|default:'' }}"
+                                   class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                                   placeholder="you@company.com"
+                                   autocomplete="email"
+                                   required>
+                            {% for err in form.email.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.phone.id_for_label }}" class="form-label fw-semibold small">Phone <span class="text-muted fw-normal">(optional)</span></label>
+                            <input type="text"
+                                   id="{{ form.phone.id_for_label }}"
+                                   name="{{ form.phone.html_name }}"
+                                   value="{{ form.phone.value|default:'' }}"
+                                   class="form-control {% if form.phone.errors %}is-invalid{% endif %}"
+                                   placeholder="+256700000000"
+                                   autocomplete="tel">
+                            {% for err in form.phone.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.company.id_for_label }}" class="form-label fw-semibold small">Company <span class="text-muted fw-normal">(optional)</span></label>
+                            <input type="text"
+                                   id="{{ form.company.id_for_label }}"
+                                   name="{{ form.company.html_name }}"
+                                   value="{{ form.company.value|default:'' }}"
+                                   class="form-control {% if form.company.errors %}is-invalid{% endif %}"
+                                   placeholder="Your Business Ltd"
+                                   autocomplete="organization">
+                            {% for err in form.company.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold small">Password *</label>
+                            <div class="input-group">
+                                <input type="password"
+                                       id="{{ form.password1.id_for_label }}"
+                                       name="{{ form.password1.html_name }}"
+                                       class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
+                                       placeholder="Min. 8 characters"
+                                       autocomplete="new-password"
+                                       required>
+                                <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="{{ form.password1.id_for_label }}" aria-label="Show password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                {% for err in form.password1.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold small">Confirm Password *</label>
+                            <div class="input-group">
+                                <input type="password"
+                                       id="{{ form.password2.id_for_label }}"
+                                       name="{{ form.password2.html_name }}"
+                                       class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
+                                       placeholder="Repeat password"
+                                       autocomplete="new-password"
+                                       required>
+                                <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="{{ form.password2.id_for_label }}" aria-label="Show confirm password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                {% for err in form.password2.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-text small pw-rules mt-2 mb-4">
+                        Use at least 8 characters with letters and numbers.
+                    </div>
+
+                    <button type="submit" class="btn btn-coral w-100 mb-3">
+                        Create Account <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </form>
+
+                <p class="text-center text-muted small mb-0">
+                    Already have an account? <a href="{% url 'login' %}" class="auth-link">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('.toggle-pw').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const icon = btn.querySelector('i');
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+});
+</script>
+{% endblock %}

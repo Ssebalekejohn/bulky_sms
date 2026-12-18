@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Purchase - BulkSMS{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">Confirm Purchase</div>
+            <div class="card-body text-center">
+                <h4>{{ package.name }}</h4>
+                <h2 class="text-primary my-3">{{ package.credits }} <small class="fs-5 text-muted">credits</small></h2>
+                <h4>${{ package.price }}</h4>
+                <p class="text-muted small">Payment gateway integration required for production.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mb-2">Confirm & Pay</button>
+                    <a href="{% url 'buy_credits' %}" class="btn btn-outline-secondary w-100">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

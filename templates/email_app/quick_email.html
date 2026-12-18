@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Quick Send Email - BulkSMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h4>Quick Send Email</h4>
+    <span class="badge bg-primary fs-6"><i class="bi bi-coin me-1"></i>{{ balance.credits }} Credits</span>
+</div>
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Recipients</label>
+                        <textarea name="recipients" class="form-control" rows="3" id="recipientsEl"
+                            placeholder="john@example.com&#10;jane@example.com">{{ form.recipients.value|default:'' }}</textarea>
+                        <div class="form-text">One email per line. <span id="recipientCount" class="fw-semibold">0</span> addresses entered.</div>
+                        {% for err in form.recipients.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Subject</label>
+                        <input type="text" name="subject" class="form-control" value="{{ form.subject.value|default:'' }}" required>
+                        {% for err in form.subject.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Message (Plain Text)</label>
+                        <textarea name="body_text" class="form-control" rows="5">{{ form.body_text.value|default:'' }}</textarea>
+                        {% for err in form.body_text.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">HTML Version <span class="text-muted small">(optional)</span></label>
+                        <textarea name="body_html" class="form-control font-monospace" rows="4"
+                            placeholder="<h1>Hello</h1><p>Your message here...</p>">{{ form.body_html.value|default:'' }}</textarea>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">From Name <span class="text-muted small">(optional)</span></label>
+                            <input type="text" name="from_name" class="form-control" value="{{ form.from_name.value|default:'' }}" placeholder="My Company">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">From Email <span class="text-muted small">(optional)</span></label>
+                            <input type="email" name="from_email" class="form-control" value="{{ form.from_email.value|default:'' }}" placeholder="noreply@yourdomain.com">
+                            {% for err in form.from_email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Schedule <span class="text-muted small">(optional)</span></label>
+                        <input type="datetime-local" name="scheduled_at" class="form-control" value="{{ form.scheduled_at.value|default:'' }}">
+                        {% for err in form.scheduled_at.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-envelope me-1"></i>Send Email
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6><i class="bi bi-info-circle me-1"></i>Tips</h6>
+                <ul class="small text-muted mb-0">
+                    <li>1 credit per email recipient</li>
+                    <li>HTML version is optional but recommended</li>
+                    <li>Set From Email to your domain for better deliverability</li>
+                    <li>Schedule for future delivery</li>
+                    <li>Use <a href="{% url 'create_email_campaign' %}">Campaigns</a> for contact groups</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-body text-center">
+                <p class="text-muted small mb-1">Estimated Cost</p>
+                <h3 class="text-primary mb-0"><span id="creditCost">0</span> credits</h3>
+                <small class="text-muted">for <span id="recipCount">0</span> recipients</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const el = document.getElementById('recipientsEl');
+el.addEventListener('input', () => {
+    const count = el.value.split('\n').filter(e => e.trim()).length;
+    document.getElementById('recipientCount').textContent = count;
+    document.getElementById('recipCount').textContent = count;
+    document.getElementById('creditCost').textContent = count;
+});
+</script>
+{% endblock %}

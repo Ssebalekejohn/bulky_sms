@@ -1,0 +1,71 @@
+from unittest.mock import patch
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
+from billing.models import CreditBalance
+from .models import EmailCampaign, EmailRecipient, EmailContact, EmailLog
+from .tasks import send_email_campaign_task
+
+User = get_user_model()
+
+
+class EmailFlowTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='bob', email='bob@example.com', password='pw123456')
+        self.balance = CreditBalance.objects.create(user=self.user, credits=2)
+        self.client.force_login(self.user)
+
+    def test_email_dashboard_renders_stats_and_recent_activity(self):
+        EmailLog.objects.create(user=self.user, to_email='u@example.com', subject='Welcome', body_text='Hi', status='sent', source='web')
+        resp = self.client.get(reverse('email_dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Email Dashboard')
+        self.assertContains(resp, 'Recent Email Activity')
+        self.assertContains(resp, 'u@example.com')
+
+    def test_create_email_campaign_checks_credits(self):
+        resp = self.client.post(reverse('create_email_campaign'), {
+            'name': 'Promo',
+            'subject': 'Hi',
+            'body_text': 'Body',
+            'manual_emails': 'a@example.com\nb@example.com\nc@example.com',
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(EmailCampaign.objects.count(), 0)
+
+    def test_upload_email_contacts_skips_invalid_emails(self):
+        csv_bytes = '\ufeffemail,name,group\nvalid@example.com,Valid,\nbad-email,Bad,News\n'.encode('utf-8')
+        file_obj = SimpleUploadedFile('emails.csv', csv_bytes, content_type='text/csv')
+        resp = self.client.post(reverse('upload_email_contacts'), {'csv_file': file_obj, 'group': 'Newsletter'})
+        self.assertRedirects(resp, reverse('email_contact_list'))
+        self.assertEqual(EmailContact.objects.filter(user=self.user).count(), 1)
+        contact = EmailContact.objects.get(user=self.user)
+        self.assertEqual(contact.group, 'Newsletter')
+
+    def test_send_email_campaign_task_refunds_failures_and_creates_logs(self):
+        campaign = EmailCampaign.objects.create(
+            user=self.user,
+            name='Email Blast',
+            subject='Hello',
+            body_text='Body',
+            total_recipients=2,
+            status='sending',
+            source='web',
+        )
+        EmailRecipient.objects.create(campaign=campaign, email='a@example.com')
+        EmailRecipient.objects.create(campaign=campaign, email='b@example.com')
+
+        with patch('email_app.gateway.send_email', side_effect=[
+            {'success': True},
+            {'success': False, 'error': 'SMTP error'},
+        ]):
+            send_email_campaign_task(campaign.id)
+
+        campaign.refresh_from_db()
+        self.balance.refresh_from_db()
+        self.assertEqual(campaign.status, 'completed')
+        self.assertEqual(campaign.sent_count, 1)
+        self.assertEqual(campaign.failed_count, 1)
+        self.assertEqual(self.balance.credits, 1)
+        self.assertEqual(EmailLog.objects.filter(user=self.user).count(), 2)

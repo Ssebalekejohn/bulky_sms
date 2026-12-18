@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Quick Send - BulkSMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h4>Quick Send SMS</h4>
+    <span class="badge bg-primary fs-6"><i class="bi bi-coin me-1"></i>{{ balance.credits }} Credits</span>
+</div>
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" id="smsForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Recipients</label>
+                        <textarea name="recipients" class="form-control" rows="4"
+                            placeholder="+254712345678&#10;+254798765432&#10;+1234567890">{{ form.recipients.value|default:'' }}</textarea>
+                        <div class="form-text">One phone number per line. <span id="recipientCount" class="fw-semibold">0</span> numbers entered.</div>
+                        {% for err in form.recipients.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Message</label>
+                        <textarea name="message" class="form-control" rows="4" id="messageText" maxlength="1600">{{ form.message.value|default:'' }}</textarea>
+                        <div class="form-text">
+                            <span id="charCount">0</span>/160 chars &bull;
+                            <span id="smsCount">1</span> SMS part(s) &bull;
+                            Estimated cost: <span id="creditCost" class="fw-semibold text-primary">0</span> credits
+                        </div>
+                        {% for err in form.message.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sender ID <span class="text-muted small">(optional)</span></label>
+                            <input type="text" name="sender_id" class="form-control" maxlength="11"
+                                   value="{{ form.sender_id.value|default:'' }}" placeholder="MyBrand">
+                            <div class="form-text">Max 11 characters</div>
+                            {% for err in form.sender_id.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Schedule <span class="text-muted small">(optional)</span></label>
+                            <input type="datetime-local" name="scheduled_at" class="form-control"
+                                   value="{{ form.scheduled_at.value|default:'' }}">
+                            <div class="form-text">Leave blank to send now</div>
+                            {% for err in form.scheduled_at.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-send me-1"></i>Send SMS
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6><i class="bi bi-info-circle me-1"></i>Tips</h6>
+                <ul class="small text-muted mb-0">
+                    <li>Include country code e.g. <code>+254712345678</code></li>
+                    <li>160 chars = 1 SMS credit per recipient</li>
+                    <li>Messages over 160 chars use multiple credits</li>
+                    <li>Schedule SMS for future delivery</li>
+                    <li>Use <a href="{% url 'create_campaign' %}">Campaigns</a> for contact groups</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const msgEl = document.getElementById('messageText');
+const recipientsEl = document.querySelector('textarea[name="recipients"]');
+
+function update() {
+    const len = msgEl.value.length;
+    const parts = Math.max(1, Math.ceil(len / 160));
+    const phones = recipientsEl.value.split('\n').filter(p => p.trim()).length;
+    document.getElementById('charCount').textContent = len;
+    document.getElementById('smsCount').textContent = parts;
+    document.getElementById('recipientCount').textContent = phones;
+    document.getElementById('creditCost').textContent = phones * parts;
+}
+
+msgEl.addEventListener('input', update);
+recipientsEl.addEventListener('input', update);
+update();
+</script>
+{% endblock %}

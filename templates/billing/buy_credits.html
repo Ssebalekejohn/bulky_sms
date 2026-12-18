@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Buy Credits - BulkSMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h4>Buy SMS Credits</h4>
+    <span class="badge bg-primary fs-6"><i class="bi bi-coin me-1"></i>{{ balance.credits }} Credits</span>
+</div>
+<div class="row g-3 mb-4">
+    {% for package in packages %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100 {% if forloop.counter == 2 %}border-primary{% endif %}">
+            {% if forloop.counter == 2 %}<div class="card-header bg-primary text-white text-center small">Most Popular</div>{% endif %}
+            <div class="card-body text-center">
+                <h5>{{ package.name }}</h5>
+                <h2 class="text-primary">{{ package.credits }}<small class="fs-6 text-muted"> credits</small></h2>
+                <h4>${{ package.price }}</h4>
+                <p class="text-muted small">${{ package.price_per_credit|floatformat:4 }} per credit</p>
+                <form method="post" action="{% url 'purchase_package' package.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-{% if forloop.counter == 2 %}primary{% else %}outline-primary{% endif %} w-100">
+                        Buy Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><p class="text-muted">No packages available. Contact support.</p></div>
+    {% endfor %}
+</div>
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Transaction History</span>
+        <a href="{% url 'transactions' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block title %}Login - BulkSMS &amp; Email{% endblock %}
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #031b20 0%, #074650 55%, #0e7c86 100%);
+        min-height: 100vh;
+    }
+    .auth-shell {
+        max-width: 920px;
+        margin: 3.5rem auto;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 28px 70px rgba(2, 16, 20, 0.45);
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.42);
+    }
+    .auth-brand-panel {
+        background: rgba(3, 27, 32, 0.78);
+        backdrop-filter: blur(14px);
+        color: #fff;
+        padding: 2.75rem 2.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+    }
+    .auth-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        color: #fff;
+    }
+    .auth-logo-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #ff5c1b;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .auth-logo-text { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .auth-logo-text span { color: #ff5c1b; }
+    .auth-feature-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.85);
+    }
+    .auth-feature-item i { color: #ff5c1b; font-size: 1.05rem; margin-top: 0.1rem; }
+    .auth-form-panel { padding: 2.75rem 2.5rem; }
+    .auth-title { font-weight: 800; color: #06353d; }
+    .form-control:focus {
+        border-color: #0e7c86;
+        box-shadow: 0 0 0 0.2rem rgba(14, 124, 134, 0.18);
+    }
+    .btn-coral {
+        background: #ff5c1b;
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 0.7rem 1.5rem;
+    }
+    .btn-coral:hover { background: #e0460a; color: #fff; }
+    .auth-link { color: #0e7c86; font-weight: 700; text-decoration: none; }
+    .auth-link:hover { color: #ff5c1b; }
+    @media (max-width: 575.98px) {
+        .auth-shell { margin: 1.25rem auto; border-radius: 16px; }
+        .auth-form-panel { padding: 1.65rem 1.25rem; }
+    }
+</style>
+{% endblock %}
+{% block auth_content %}
+<div class="auth-shell">
+    <div class="row g-0">
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="auth-brand-panel">
+                <div>
+                    <a href="{% url 'landing' %}" class="auth-logo mb-4">
+                        <span class="auth-logo-mark"><i class="bi bi-chat-square-text-fill"></i></span>
+                        <span class="auth-logo-text">bulk<span>sms</span></span>
+                    </a>
+                    <h3 class="fw-bold mb-3" style="line-height:1.25;">Welcome back to your messaging hub.</h3>
+                    <p class="small mb-4" style="color:rgba(255,255,255,0.75);line-height:1.6;">
+                        Manage Bulk SMS via UGSMS, Bulk Email campaigns, contacts, and API keys in one place.
+                    </p>
+                    <div class="auth-feature-item">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Instant SMS &amp; Email campaign dispatch</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Shared credit wallet with auto-refunds</span>
+                    </div>
+                    <div class="auth-feature-item mb-0">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Developer REST API with X-API-Key auth</span>
+                    </div>
+                </div>
+                <div class="pt-4 border-top border-white border-opacity-10 small" style="color:rgba(255,255,255,0.65);">
+                    <i class="bi bi-shield-lock me-1"></i> Secured session authentication
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="auth-form-panel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <a href="{% url 'landing' %}" class="text-decoration-none small fw-semibold" style="color:#476066;">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Home
+                    </a>
+                    <span class="badge rounded-pill" style="background:#fff1eb;color:#e0460a;">SMS &amp; Email</span>
+                </div>
+
+                <h3 class="auth-title mb-1">Sign In</h3>
+                <p class="text-muted small mb-4">Enter your account credentials to open your dashboard.</p>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 small" role="alert">
+                    {% for err in form.non_field_errors %}
+                    <div><i class="bi bi-exclamation-circle me-1"></i>{{ err }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold small">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                            <input type="text"
+                                   id="{{ form.username.id_for_label }}"
+                                   name="{{ form.username.html_name }}"
+                                   value="{{ form.username.value|default:'' }}"
+                                   class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                                   placeholder="Enter your username"
+                                   autocomplete="username"
+                                   required
+                                   autofocus>
+                            {% for err in form.username.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold small">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                            <input type="password"
+                                   id="{{ form.password.id_for_label }}"
+                                   name="{{ form.password.html_name }}"
+                                   class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   required>
+                            <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="{{ form.password.id_for_label }}" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            {% for err in form.password.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-coral w-100 mb-3">
+                        Sign In <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </form>
+
+                <p class="text-center text-muted small mb-0">
+                    Don't have an account? <a href="{% url 'register' %}" class="auth-link">Create free account</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('.toggle-pw').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const icon = btn.querySelector('i');
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}Email Dashboard - BulkSMS &amp; Email{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--teal-900);">Email Dashboard</h4>
+        <p class="text-muted small mb-0">Manage plain-text &amp; HTML email campaigns and subscriber lists.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'create_email_campaign' %}" class="btn btn-teal btn-sm px-3 py-2">
+            <i class="bi bi-megaphone me-1"></i>New Campaign
+        </a>
+        <a href="{% url 'quick_email' %}" class="btn btn-coral btn-sm px-3 py-2">
+            <i class="bi bi-envelope-plus me-1"></i>Send Email
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100" style="border-top:3px solid var(--coral-500);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-semibold">Shared Credits</div>
+                        <h3 class="fw-bold my-1" style="color:var(--teal-900);">{{ balance.credits }}</h3>
+                        <a href="{% url 'buy_credits' %}" class="small fw-semibold text-decoration-none" style="color:var(--coral-500);">
+                            Top up credits <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="stat-icon" style="background:var(--coral-soft);color:var(--coral-500);">
+                        <i class="bi bi-coin"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100" style="border-top:3px solid #10b981;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-semibold">Emails Sent</div>
+                        <h3 class="fw-bold my-1" style="color:var(--teal-900);">{{ stats.total_sent }}</h3>
+                        <span class="text-muted small">1 credit per email</span>
+                    </div>
+                    <div class="stat-icon" style="background:#ecfdf5;color:#059669;">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100" style="border-top:3px solid var(--teal-700);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-semibold">Email Campaigns</div>
+                        <h3 class="fw-bold my-1" style="color:var(--teal-900);">{{ stats.total_campaigns }}</h3>
+                        <span class="text-muted small">{{ stats.scheduled_count }} scheduled</span>
+                    </div>
+                    <div class="stat-icon" style="background:#e6f7f8;color:var(--teal-700);">
+                        <i class="bi bi-megaphone"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100" style="border-top:3px solid var(--teal-900);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-semibold">Email Contacts</div>
+                        <h3 class="fw-bold my-1" style="color:var(--teal-900);">{{ stats.total_contacts }}</h3>
+                        <a href="{% url 'upload_email_contacts' %}" class="small text-decoration-none" style="color:var(--teal-700);">Import CSV →</a>
+                    </div>
+                    <div class="stat-icon" style="background:#edf3f5;color:var(--teal-900);">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-envelope-paper me-2" style="color:var(--coral-500);"></i>Recent Email Campaigns</span>
+                <a href="{% url 'email_campaign_list' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr><th>Name</th><th>Subject</th><th>Recipients</th><th>Status</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                        {% for c in campaigns %}
+                        <tr>
+                            <td><a href="{% url 'email_campaign_detail' c.pk %}" class="fw-semibold text-decoration-none" style="color:var(--teal-900);">{{ c.name }}</a></td>
+                            <td class="text-muted small">{{ c.subject|truncatechars:32 }}</td>
+                            <td>{{ c.total_recipients }}</td>
+                            <td><span class="badge rounded-pill bg-{% if c.status == 'completed' %}success{% elif c.status == 'sending' %}warning text-dark{% elif c.status == 'failed' %}danger{% elif c.status == 'scheduled' %}info text-dark{% else %}secondary{% endif %}">{{ c.status }}</span></td>
+                            <td class="text-muted small">{{ c.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No email campaigns yet. <a href="{% url 'quick_email' %}" style="color:var(--coral-500);">Send your first email</a></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-lightning-charge me-2" style="color:var(--coral-500);"></i>Quick Actions</div>
+            <div class="card-body d-grid gap-2">
+                <a href="{% url 'quick_email' %}" class="btn btn-coral text-start px-3"><i class="bi bi-envelope-plus me-2"></i>Quick Send Email</a>
+                <a href="{% url 'create_email_campaign' %}" class="btn btn-teal text-start px-3"><i class="bi bi-megaphone me-2"></i>Create Email Campaign</a>
+                <a href="{% url 'upload_email_contacts' %}" class="btn btn-outline-primary text-start px-3"><i class="bi bi-upload me-2"></i>Upload Email CSV</a>
+                <a href="{% url 'email_history' %}" class="btn btn-outline-secondary text-start px-3"><i class="bi bi-clock-history me-2"></i>View Email History</a>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary text-start px-3"><i class="bi bi-chat-dots me-2"></i>Switch to SMS Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2" style="color:var(--teal-700);"></i>Recent Email Activity</span>
+        <a href="{% url 'email_history' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Full History</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Recipient</th><th>Subject</th><th>Source</th><th>Status</th><th>Time</th></tr>
+                </thead>
+                <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                    <td class="fw-semibold">{{ log.to_email }}</td>
+                    <td class="text-muted small">{{ log.subject|truncatechars:40 }}</td>
+                    <td><span class="badge bg-{% if log.source == 'api' %}info text-dark{% else %}secondary{% endif %}">{{ log.source }}</span></td>
+                    <td><span class="badge bg-{% if log.status == 'sent' %}success{% else %}danger{% endif %}">{{ log.status }}</span></td>
+                    <td class="text-muted small">{{ log.created_at|date:"M d, H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No email messages logged yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

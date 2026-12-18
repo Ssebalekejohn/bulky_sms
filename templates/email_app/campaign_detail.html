@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ campaign.name }} - BulkSMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h4>{{ campaign.name }}</h4>
+    <a href="{% url 'email_campaign_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card text-center"><div class="card-body"><h5 class="text-primary">{{ campaign.total_recipients }}</h5><small class="text-muted">Total Recipients</small></div></div></div>
+    <div class="col-md-3"><div class="card text-center"><div class="card-body"><h5 class="text-success">{{ campaign.sent_count }}</h5><small class="text-muted">Sent</small></div></div></div>
+    <div class="col-md-3"><div class="card text-center"><div class="card-body"><h5 class="text-danger">{{ campaign.failed_count }}</h5><small class="text-muted">Failed</small></div></div></div>
+    <div class="col-md-3"><div class="card text-center"><div class="card-body"><h5 class="text-warning">{{ campaign.credits_used }}</h5><small class="text-muted">Credits Used</small></div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">Campaign Details</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8"><span class="badge bg-{% if campaign.status == 'completed' %}success{% elif campaign.status == 'sending' %}warning text-dark{% elif campaign.status == 'failed' %}danger{% elif campaign.status == 'scheduled' %}info{% else %}secondary{% endif %}">{{ campaign.status }}</span></dd>
+                    <dt class="col-sm-4">Subject</dt>
+                    <dd class="col-sm-8">{{ campaign.subject }}</dd>
+                    <dt class="col-sm-4">From</dt>
+                    <dd class="col-sm-8">{% if campaign.from_email %}{{ campaign.from_name }} &lt;{{ campaign.from_email }}&gt;{% else %}{{ campaign.from_name|default:"Default" }}{% endif %}</dd>
+                    <dt class="col-sm-4">Scheduled</dt>
+                    <dd class="col-sm-8">{{ campaign.scheduled_at|default:"Immediate" }}</dd>
+                    <dt class="col-sm-4">Message</dt>
+                    <dd class="col-sm-8"><pre class="mb-0 small">{{ campaign.body_text|truncatechars:200 }}</pre></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">Recipients (first 50)</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Email</th><th>Name</th><th>Status</th><th>Error</th></tr></thead>
+                    <tbody>
+                    {% for r in recipients %}
+                    <tr>
+                        <td>{{ r.email }}</td>
+                        <td class="text-muted small">{{ r.name|default:"—" }}</td>
+                        <td><span class="badge bg-{% if r.status == 'sent' %}success{% elif r.status == 'failed' %}danger{% else %}secondary{% endif %}">{{ r.status }}</span></td>
+                        <td class="small text-danger">{{ r.error_message|default:"" }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

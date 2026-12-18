@@ -1,0 +1,272 @@
+{% load billing_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BulkSMS Platform{% endblock %}</title>
+    <script>
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('js-anim');
+        }
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --teal-950: #031b20;
+            --teal-900: #06353d;
+            --teal-800: #09525e;
+            --teal-700: #0e7c86;
+            --coral-500: #ff5c1b;
+            --coral-600: #e0460a;
+            --coral-soft: #fff1eb;
+            --surface-bg: #f2f9fa;
+        }
+        * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body {
+            background:
+                radial-gradient(circle at 18% 10%, rgba(14, 124, 134, 0.18) 0%, transparent 42%),
+                radial-gradient(circle at 88% 18%, rgba(255, 92, 27, 0.12) 0%, transparent 38%),
+                radial-gradient(circle at 70% 85%, rgba(16, 185, 129, 0.12) 0%, transparent 42%),
+                linear-gradient(160deg, #e3f2f4 0%, #f3f9fa 100%);
+            background-attachment: fixed;
+            color: #0c1f24;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        main { min-width: 0; }
+        pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+        .sidebar {
+            background: rgba(3, 27, 32, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+        @media (min-width: 768px) {
+            .sidebar { min-height: 100vh; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
+        }
+        .sidebar .nav-link {
+            color: #9fbec4;
+            padding: .5rem .85rem;
+            border-radius: 8px;
+            font-size: .88rem;
+            font-weight: 500;
+            transition: background .15s ease, color .15s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: var(--teal-800); color: #fff; }
+        .sidebar .brand {
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.28rem;
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+        }
+        .sidebar .brand span { color: var(--coral-500); }
+        .section-label {
+            color: #5b828a;
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: .65rem .85rem .25rem;
+        }
+        .credit-badge {
+            background: var(--coral-500);
+            color: #fff;
+            font-weight: 700;
+            padding: .45rem .8rem;
+            border-radius: 999px;
+            font-size: .8rem;
+        }
+        .mobile-topbar {
+            background: rgba(3, 27, 32, 0.94);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            padding: .75rem 1rem;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.66);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            border-radius: 16px;
+            box-shadow: 0 10px 32px rgba(3, 27, 32, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+        .card-header {
+            background: rgba(255, 255, 255, 0.42);
+            border-bottom: 1px solid rgba(14, 124, 134, 0.12);
+            font-weight: 700;
+            color: var(--teal-900);
+            padding: .9rem 1.15rem;
+            border-radius: 16px 16px 0 0 !important;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(3, 27, 32, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.82);
+            box-shadow: 0 16px 36px rgba(3, 27, 32, 0.11);
+        }
+        .table {
+            --bs-table-bg: transparent;
+            --bs-table-hover-bg: rgba(14, 124, 134, 0.06);
+        }
+        .table-light {
+            --bs-table-bg: rgba(255, 255, 255, 0.45);
+        }
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+        .btn-coral {
+            background: var(--coral-500);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            border-radius: 999px;
+        }
+        .btn-coral:hover { background: var(--coral-600); color: #fff; }
+        .btn-teal {
+            background: var(--teal-900);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            border-radius: 999px;
+        }
+        .btn-teal:hover { background: var(--teal-800); color: #fff; }
+        .btn-primary { background-color: var(--teal-700); border-color: var(--teal-700); }
+        .btn-primary:hover { background-color: var(--teal-800); border-color: var(--teal-800); }
+        .btn-outline-primary { color: var(--teal-700); border-color: var(--teal-700); }
+        .btn-outline-primary:hover { background-color: var(--teal-700); border-color: var(--teal-700); color: #fff; }
+        .js-anim .page-enter {
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .js-anim .page-enter.is-visible { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .js-anim .page-enter { opacity: 1 !important; transform: none !important; transition: none !important; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+{% get_balance user as balance %}
+<div class="d-md-none mobile-topbar d-flex justify-content-between align-items-center">
+    <a class="text-white text-decoration-none fw-bold fs-5" href="{% url 'dashboard' %}">
+        <i class="bi bi-chat-square-text-fill me-2" style="color:var(--coral-500);"></i>bulk<span style="color:var(--coral-500);">sms</span>
+    </a>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge credit-badge">{{ balance }} Cr</span>
+        <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarNav" aria-label="Toggle menu">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 sidebar collapse d-md-flex flex-column p-3" id="sidebarNav">
+            <a class="brand mb-3 text-decoration-none d-none d-md-inline-flex" href="{% url 'dashboard' %}">
+                <i class="bi bi-chat-square-text-fill" style="color:var(--coral-500);"></i>bulk<span>sms</span>
+            </a>
+            <div class="mb-2 d-flex align-items-center justify-content-between">
+                <span class="badge credit-badge"><i class="bi bi-coin me-1"></i>{{ balance }} Credits</span>
+                <a href="{% url 'buy_credits' %}" class="text-decoration-none small" style="color:#9fbec4;" title="Buy credits">
+                    <i class="bi bi-plus-circle"></i>
+                </a>
+            </div>
+            <div class="section-label">SMS</div>
+            <ul class="nav flex-column gap-1 mb-1">
+                <li><a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                <li><a href="{% url 'quick_send' %}" class="nav-link {% if request.resolver_match.url_name == 'quick_send' %}active{% endif %}"><i class="bi bi-send me-2"></i>Quick Send</a></li>
+                <li><a href="{% url 'campaign_list' %}" class="nav-link {% if request.resolver_match.url_name == 'campaign_list' %}active{% endif %}"><i class="bi bi-megaphone me-2"></i>Campaigns</a></li>
+                <li><a href="{% url 'contact_list' %}" class="nav-link {% if request.resolver_match.url_name == 'contact_list' %}active{% endif %}"><i class="bi bi-people me-2"></i>Contacts</a></li>
+                <li><a href="{% url 'sms_history' %}" class="nav-link {% if request.resolver_match.url_name == 'sms_history' %}active{% endif %}"><i class="bi bi-clock-history me-2"></i>History</a></li>
+            </ul>
+            <div class="section-label">Email</div>
+            <ul class="nav flex-column gap-1 mb-1">
+                <li><a href="{% url 'email_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'email_dashboard' %}active{% endif %}"><i class="bi bi-envelope me-2"></i>Dashboard</a></li>
+                <li><a href="{% url 'quick_email' %}" class="nav-link {% if request.resolver_match.url_name == 'quick_email' %}active{% endif %}"><i class="bi bi-envelope-plus me-2"></i>Quick Send</a></li>
+                <li><a href="{% url 'email_campaign_list' %}" class="nav-link {% if request.resolver_match.url_name == 'email_campaign_list' %}active{% endif %}"><i class="bi bi-megaphone me-2"></i>Campaigns</a></li>
+                <li><a href="{% url 'email_contact_list' %}" class="nav-link {% if request.resolver_match.url_name == 'email_contact_list' %}active{% endif %}"><i class="bi bi-people me-2"></i>Contacts</a></li>
+                <li><a href="{% url 'email_history' %}" class="nav-link {% if request.resolver_match.url_name == 'email_history' %}active{% endif %}"><i class="bi bi-clock-history me-2"></i>History</a></li>
+            </ul>
+            <div class="section-label">Account</div>
+            <ul class="nav flex-column gap-1 mb-2">
+                <li><a href="{% url 'buy_credits' %}" class="nav-link {% if request.resolver_match.url_name == 'buy_credits' %}active{% endif %}"><i class="bi bi-credit-card me-2"></i>Buy Credits</a></li>
+                <li><a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i class="bi bi-person me-2"></i>Profile &amp; API</a></li>
+                <li><a href="{% url 'landing' %}" class="nav-link"><i class="bi bi-globe me-2"></i>Public Site</a></li>
+            </ul>
+            <div class="mt-auto pt-3 border-top border-white border-opacity-10">
+                <div class="px-2 pb-2 small" style="color:#9fbec4;">
+                    <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                </div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-link text-danger bg-transparent border-0 w-100 text-start">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </button>
+                </form>
+            </div>
+        </nav>
+        <main class="col-md-9 col-lg-10 p-3 p-md-4">
+            {% if messages %}
+                {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% else %}
+<div class="container">
+    {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show mt-3" role="alert">
+            {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% block auth_content %}{% endblock %}
+</div>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const targets = document.querySelectorAll('.auth-shell, main .stat-card, main .card');
+        targets.forEach((el, idx) => {
+            el.classList.add('page-enter');
+            el.style.transitionDelay = `${Math.min(idx * 65, 320)}ms`;
+        });
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                targets.forEach(el => el.classList.add('is-visible'));
+            });
+        });
+    })();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

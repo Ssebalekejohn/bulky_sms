@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Create Email Campaign - BulkSMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h4>Create Email Campaign</h4>
+    <span class="badge bg-primary fs-6"><i class="bi bi-coin me-1"></i>{{ balance.credits }} Credits</span>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Campaign Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ form.name.value|default:'' }}" required>
+                        {% for err in form.name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Subject</label>
+                        <input type="text" name="subject" class="form-control" value="{{ form.subject.value|default:'' }}" required>
+                        {% for err in form.subject.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Message (Plain Text)</label>
+                        <textarea name="body_text" class="form-control" rows="5">{{ form.body_text.value|default:'' }}</textarea>
+                        {% for err in form.body_text.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">HTML Version <span class="text-muted small">(optional)</span></label>
+                        <textarea name="body_html" class="form-control font-monospace" rows="4" placeholder="<h1>Hello</h1>">{{ form.body_html.value|default:'' }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">From Name</label>
+                            <input type="text" name="from_name" class="form-control" value="{{ form.from_name.value|default:'' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">From Email</label>
+                            <input type="email" name="from_email" class="form-control" value="{{ form.from_email.value|default:'' }}">
+                            {% for err in form.from_email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Schedule <span class="text-muted small">(optional)</span></label>
+                        <input type="datetime-local" name="scheduled_at" class="form-control" value="{{ form.scheduled_at.value|default:'' }}">
+                        {% for err in form.scheduled_at.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    {% if groups %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Contact Groups</label>
+                        {% for group in groups %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="groups" value="{{ group }}" id="grp_{{ forloop.counter }}">
+                            <label class="form-check-label" for="grp_{{ forloop.counter }}">{{ group }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Manual Email Addresses</label>
+                        <textarea name="manual_emails" class="form-control" rows="4" placeholder="john@example.com&#10;jane@example.com"></textarea>
+                        <div class="form-text">One per line</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select Individual Contacts</label>
+                        <div style="max-height:200px;overflow-y:auto;border:1px solid #dee2e6;border-radius:6px;padding:8px;">
+                            {% for contact in contacts %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="emails" value="{{ contact.email }}" id="ec{{ contact.pk }}">
+                                <label class="form-check-label small" for="ec{{ contact.pk }}">{{ contact.name|default:contact.email }} <span class="text-muted">{{ contact.email }}</span></label>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted small mb-0">No contacts. <a href="{% url 'upload_email_contacts' %}">Upload CSV</a></p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-megaphone me-1"></i>Launch Campaign</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
