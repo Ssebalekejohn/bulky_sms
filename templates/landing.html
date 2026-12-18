@@ -1539,36 +1539,67 @@
             }
         });
 
-        // Count-up animation on stats strip when scrolled into view
+        // Count-up animation on stats strip when visible/scrolled into view
         const statsStrip = document.querySelector('.stats-strip');
         if (statsStrip) {
-            const countEls = statsStrip.querySelectorAll('.stat-count');
+            const countEls = Array.from(statsStrip.querySelectorAll('.stat-count'));
+            countEls.forEach(el => {
+                const start = parseFloat(el.dataset.start || '1');
+                const decimals = parseInt(el.dataset.decimals || '0', 10);
+                el.textContent = decimals > 0 ? start.toFixed(decimals) : String(Math.round(start));
+            });
+
+            let hasCounted = false;
+            function runStatsCount() {
+                if (hasCounted) return;
+                hasCounted = true;
+                statsStrip.querySelectorAll('.col-6').forEach(c => c.classList.add('is-visible'));
+                countEls.forEach(el => {
+                    const start = parseFloat(el.dataset.start || '1');
+                    const target = parseFloat(el.dataset.target || '0');
+                    const decimals = parseInt(el.dataset.decimals || '0', 10);
+                    const duration = 1400;
+                    const startTime = performance.now();
+                    function step(now) {
+                        const progress = Math.min((now - startTime) / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        const current = start + (target - start) * eased;
+                        el.textContent = decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
+                        if (progress < 1) {
+                            requestAnimationFrame(step);
+                        } else {
+                            el.textContent = decimals > 0 ? target.toFixed(decimals) : String(target);
+                        }
+                    }
+                    requestAnimationFrame(step);
+                });
+            }
+
+            function isStatsInView() {
+                const rect = statsStrip.getBoundingClientRect();
+                const vh = window.innerHeight || document.documentElement.clientHeight;
+                return rect.top <= vh - 20 && rect.bottom >= 20;
+            }
+
             const statsObserver = new IntersectionObserver((entries, obs) => {
                 entries.forEach(entry => {
                     if (!entry.isIntersecting) return;
-                    countEls.forEach(el => {
-                        const start = parseFloat(el.dataset.start || '1');
-                        const target = parseFloat(el.dataset.target || '0');
-                        const decimals = parseInt(el.dataset.decimals || '0', 10);
-                        const duration = 1100;
-                        const startTime = performance.now();
-                        function step(now) {
-                            const progress = Math.min((now - startTime) / duration, 1);
-                            const eased = 1 - Math.pow(1 - progress, 3);
-                            const current = start + (target - start) * eased;
-                            el.textContent = decimals > 0 ? current.toFixed(decimals) : Math.round(current);
-                            if (progress < 1) {
-                                requestAnimationFrame(step);
-                            } else {
-                                el.textContent = decimals > 0 ? target.toFixed(decimals) : target;
-                            }
-                        }
-                        requestAnimationFrame(step);
-                    });
                     obs.unobserve(entry.target);
+                    setTimeout(runStatsCount, 280);
                 });
-            }, { threshold: 0.25 });
+            }, { threshold: 0.05 });
             statsObserver.observe(statsStrip);
+
+            function onScrollCheck() {
+                if (!hasCounted && isStatsInView()) {
+                    window.removeEventListener('scroll', onScrollCheck);
+                    setTimeout(runStatsCount, 200);
+                }
+            }
+            window.addEventListener('scroll', onScrollCheck, { passive: true });
+            if (isStatsInView()) {
+                setTimeout(runStatsCount, 450);
+            }
         }
     })();
 </script>
