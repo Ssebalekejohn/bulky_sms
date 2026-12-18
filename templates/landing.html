@@ -282,45 +282,130 @@
         .stat-num span { color: var(--orange-500); }
         .stat-label { color: var(--slate-600); font-size: 0.9rem; font-weight: 500; margin-top: 0.25rem; }
 
-        /* Dual Channels */
+        /* Modern Showcase Cards (Channels) */
         .glass-mesh-light {
             background:
                 radial-gradient(circle at 12% 20%, rgba(14, 124, 134, 0.14) 0%, transparent 45%),
                 radial-gradient(circle at 88% 75%, rgba(255, 92, 27, 0.10) 0%, transparent 42%),
                 #f2f9fa;
         }
-        .channel-card {
-            background: rgba(255, 255, 255, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            border-radius: 20px;
-            padding: 2.25rem;
+        .showcase-card {
+            border-radius: 24px;
+            padding: 2rem 1.5rem 0;
             height: 100%;
-            box-shadow: 0 14px 36px rgba(3, 27, 32, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-        }
-        .channel-card.email-accent { border-top: 4px solid var(--orange-500); }
-        .channel-card.sms-accent { border-top: 4px solid var(--navy-700); }
-        .channel-icon-lg {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            margin-bottom: 1.2rem;
-        }
-        .channel-list { list-style: none; padding: 0; margin: 1.25rem 0 0; }
-        .channel-list li {
+            min-height: 365px;
+            position: relative;
+            overflow: hidden;
             display: flex;
-            align-items: flex-start;
-            gap: 0.6rem;
-            margin-bottom: 0.65rem;
-            color: var(--slate-600);
-            font-size: 0.94rem;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 18px 42px rgba(3, 27, 32, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
         }
-        .channel-list i { color: var(--orange-500); margin-top: 0.2rem; }
+        .showcase-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 24px 52px rgba(3, 27, 32, 0.13);
+        }
+        .showcase-card.sc-sms {
+            background:
+                radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.55) 0%, transparent 45%),
+                linear-gradient(160deg, #dbeafe 0%, #bfdbfe 55%, #93c5fd 100%);
+        }
+        .showcase-card.sc-email {
+            background:
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.55) 0%, transparent 48%),
+                linear-gradient(160deg, #ffedd5 0%, #fed7aa 55%, #fdba74 100%);
+        }
+        .showcase-card.sc-logs {
+            background:
+                radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.6) 0%, transparent 45%),
+                linear-gradient(160deg, #d1fae5 0%, #a7f3d0 55%, #6ee7b7 100%);
+        }
+        .showcase-card h4 {
+            font-weight: 800;
+            color: var(--navy-950);
+            font-size: 1.35rem;
+            margin-bottom: 0.45rem;
+        }
+        .showcase-card .sc-sub {
+            color: rgba(12, 31, 36, 0.76);
+            font-size: 0.9rem;
+            line-height: 1.45;
+            max-width: 260px;
+            margin: 0 auto 1.35rem;
+        }
+        .sc-mockup-wrap {
+            position: relative;
+            text-align: left;
+            margin-top: auto;
+            min-height: 195px;
+        }
+        .sc-ui-sheet {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            box-shadow: 0 14px 30px rgba(3, 27, 32, 0.14);
+            padding: 0.85rem 0.95rem;
+            font-size: 0.76rem;
+            color: var(--slate-900);
+        }
+        .sc-sms .sc-sheet-back {
+            width: 78%;
+            margin-bottom: -48px;
+            padding-bottom: 3.4rem;
+        }
+        .sc-sms .sc-sheet-front {
+            width: 76%;
+            margin-left: auto;
+            position: relative;
+            z-index: 2;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+            padding-bottom: 1.15rem;
+        }
+        .sc-email-cards {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 1.15rem;
+        }
+        .sc-email .sc-tilt-left {
+            width: 54%;
+            transform: rotate(-4deg) translateY(8px);
+            position: relative;
+            z-index: 1;
+        }
+        .sc-email .sc-tilt-right {
+            width: 54%;
+            margin-left: -14px;
+            transform: rotate(3deg);
+            position: relative;
+            z-index: 2;
+        }
+        .sc-logs .sc-sheet-table {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+            padding: 0.75rem 0.85rem 0.9rem;
+        }
+        .sc-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            padding: 0.34rem 0;
+            border-bottom: 1px solid #eef4f6;
+            font-size: 0.74rem;
+        }
+        .sc-item-row:last-child { border-bottom: none; }
+        .sc-mini-pill {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.14rem 0.45rem;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
 
         /* Features */
         .section-pad { padding: 5.5rem 0; }
@@ -561,7 +646,8 @@
             .hero-stage { grid-template-columns: 1fr; gap: 0.65rem; padding-bottom: 1.75rem; }
             .hero-phone-img { max-width: 235px; }
             .hero-float-card { padding: 0.7rem 0.85rem; }
-            .channel-card { padding: 1.4rem; }
+            .showcase-card { padding: 1.5rem 1.15rem 0; min-height: 330px; }
+            .sc-sms .sc-sheet-back, .sc-sms .sc-sheet-front { width: 88%; }
             .pricing-card { padding: 1.5rem; }
             .code-panel { padding: 1rem; font-size: 0.75rem; }
             .cta-band { padding: 3.25rem 0; }
@@ -714,34 +800,114 @@
             </p>
         </div>
         <div class="row g-4">
-            <div class="col-lg-6">
-                <div class="channel-card sms-accent">
-                    <div class="channel-icon-lg" style="background:#e6f7f8;color:var(--navy-700);">
-                        <i class="bi bi-chat-dots-fill"></i>
+            <div class="col-md-6 col-lg-4">
+                <div class="showcase-card sc-sms">
+                    <div>
+                        <h4>Bulk SMS</h4>
+                        <p class="sc-sub">Switch effortlessly between instant OTP alerts and scheduled campaigns.</p>
                     </div>
-                    <h4 class="fw-bold" style="color:var(--navy-900);">Bulk SMS Messaging</h4>
-                    <p class="text-muted">Fast, high-throughput text messaging configured with UGSMS as your primary Uganda &amp; international gateway.</p>
-                    <ul class="channel-list">
-                        <li><i class="bi bi-check-circle-fill"></i><span><strong>Quick Send &amp; Campaigns:</strong> Send immediately or target saved contact groups.</span></li>
-                        <li><i class="bi bi-check-circle-fill"></i><span><strong>Custom Sender IDs:</strong> Brand messages with up to 11 alphanumeric characters.</span></li>
-                        <li><i class="bi bi-check-circle-fill"></i><span><strong>Multi-Part Support:</strong> Automatic 160-char part calculation and delivery logs.</span></li>
-                        <li><i class="bi bi-check-circle-fill"></i><span><strong>SMS API:</strong> Dispatch single or bulk SMS via <code>/api/v1/sms/send/</code>.</span></li>
-                    </ul>
+                    <div class="sc-mockup-wrap">
+                        <div class="sc-ui-sheet sc-sheet-back">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="fw-bold"><i class="bi bi-chat-dots-fill text-primary me-1"></i>UGSMS Gateway</span>
+                                <span class="sc-mini-pill bg-success-subtle text-success">Live</span>
+                            </div>
+                            <div class="text-muted small mb-1" style="font-size:0.68rem;">Routing</div>
+                            <div class="sc-item-row">
+                                <span><i class="bi bi-broadcast text-primary me-1"></i>MTN &amp; Airtel UG</span>
+                                <span class="text-success fw-semibold">99.9%</span>
+                            </div>
+                        </div>
+                        <div class="sc-ui-sheet sc-sheet-front">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="fw-bold"><i class="bi bi-send-check-fill text-primary me-1"></i>Quick Dispatch</span>
+                                <span class="sc-mini-pill bg-primary-subtle text-primary">Vicotech</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span><i class="bi bi-people me-1 text-muted"></i>VIP Customers</span>
+                                <span class="fw-bold">420 sent</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span><i class="bi bi-clock me-1 text-muted"></i>Scheduled Alerts</span>
+                                <span class="sc-mini-pill bg-warning-subtle text-warning-emphasis">Queued</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-6">
-                <div class="channel-card email-accent">
-                    <div class="channel-icon-lg" style="background:var(--orange-soft);color:var(--orange-500);">
-                        <i class="bi bi-envelope-paper-fill"></i>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="showcase-card sc-email">
+                    <div>
+                        <h4>Domains &amp; Email</h4>
+                        <p class="sc-sub">Verify your own domain and deliver rich HTML emails straight to the inbox.</p>
                     </div>
-                    <h4 class="fw-bold" style="color:var(--navy-900);">Bulk Email Campaigns</h4>
-                    <p class="text-muted">Full-featured email delivery alongside SMS—ideal for newsletters, receipts, announcements, and onboarding.</p>
-                    <ul class="channel-list">
-                        <li><i class="bi bi-check-circle-fill"></i><span><strong>Plain Text &amp; HTML:</strong> Send crisp plain-text notices or custom-styled HTML emails.</span></li>
-                        <li><i class="bi bi-check-circle-fill"></i><span><strong>Custom Sender Headers:</strong> Configure From Name, From Email, and Reply-To per campaign.</span></li>
-                        <li><i class="bi bi-check-circle-fill"></i><span><strong>Email Contact Lists:</strong> Upload CSV email lists and organize subscribers into groups.</span></li>
-                        <li><i class="bi bi-check-circle-fill"></i><span><strong>Email API:</strong> Trigger transactional or bulk emails via <code>/api/v1/email/send/</code>.</span></li>
-                    </ul>
+                    <div class="sc-mockup-wrap sc-email-cards">
+                        <div class="sc-ui-sheet sc-tilt-left">
+                            <div class="fw-bold mb-2"><i class="bi bi-globe2 text-warning me-1"></i>Domains</div>
+                            <div class="sc-item-row">
+                                <span>wamz.site</span>
+                                <span class="text-success fw-bold">&check;</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span>SPF Align</span>
+                                <span class="text-success fw-bold">Pass</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span>2048-bit DKIM</span>
+                                <span class="text-success fw-bold">Pass</span>
+                            </div>
+                        </div>
+                        <div class="sc-ui-sheet sc-tilt-right">
+                            <div class="fw-bold mb-2"><i class="bi bi-envelope-paper-fill text-danger me-1"></i>Campaigns</div>
+                            <div class="sc-item-row">
+                                <span class="fw-semibold"># welcome</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span class="fw-semibold"># receipts</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span class="text-muted">Reply-To &amp; HTML</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 col-lg-4">
+                <div class="showcase-card sc-logs">
+                    <div>
+                        <h4>API &amp; Logs</h4>
+                        <p class="sc-sub">Track every SMS &amp; Email delivery, credit balance, and API call in real time.</p>
+                    </div>
+                    <div class="sc-mockup-wrap">
+                        <div class="sc-ui-sheet sc-sheet-table">
+                            <div class="d-flex justify-content-between align-items-center pb-2 mb-1 border-bottom">
+                                <span class="fw-bold" style="color:var(--navy-900);"><i class="bi bi-activity text-success me-1"></i>Live Delivery</span>
+                                <span class="sc-mini-pill bg-success-subtle text-success">X-API-Key</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span class="text-truncate">+256701...412</span>
+                                <span class="text-muted">SMS</span>
+                                <span class="sc-mini-pill bg-success-subtle text-success">Sent</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span class="text-truncate">sara@acme.co</span>
+                                <span class="text-muted">Email</span>
+                                <span class="sc-mini-pill bg-success-subtle text-success">Sent</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span class="text-truncate">+256772...890</span>
+                                <span class="text-muted">SMS</span>
+                                <span class="sc-mini-pill bg-success-subtle text-success">Sent</span>
+                            </div>
+                            <div class="sc-item-row">
+                                <span class="text-truncate">john@shop.ug</span>
+                                <span class="text-muted">Email</span>
+                                <span class="sc-mini-pill bg-info-subtle text-info-emphasis">Queued</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1019,7 +1185,7 @@
         // Tag below-the-fold sections & cards for scroll reveal
         const scrollGroups = [
             '.stats-strip .col-6',
-            '#channels .channel-card',
+            '#channels .showcase-card',
             '#features .feature-card',
             '#pricing .pricing-card',
             '#api .col-lg-5, #api .col-lg-7',
