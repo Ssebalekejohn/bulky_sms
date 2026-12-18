@@ -32,8 +32,8 @@ class GatewayTests(TestCase):
     @override_settings(
         SMS_PROVIDER='ugsms',
         UGSMS_API_KEY='secret-key',
-        UGSMS_API_URL='https://ugsms.com/api/v1/send',
-        UGSMS_SENDER_ID='MyBrand',
+        UGSMS_API_URL='https://ugsms.com/api/v2/sms/send',
+        UGSMS_SENDER_ID='Vicotech',
     )
     @patch('sms.gateway.requests.post')
     def test_ugsms_send_success(self, mock_post):
@@ -46,23 +46,25 @@ class GatewayTests(TestCase):
         self.assertTrue(res['success'])
         self.assertEqual(res['message_id'], 'ug_123')
         _, kwargs = mock_post.call_args
-        self.assertEqual(kwargs['headers']['Authorization'], 'Bearer secret-key')
-        self.assertEqual(kwargs['json']['sender_id'], 'MyBrand')
+        self.assertEqual(kwargs['headers']['X-API-Key'], 'secret-key')
+        self.assertEqual(kwargs['json']['numbers'], '0700000000')
+        self.assertEqual(kwargs['json']['message_body'], 'Hello Uganda')
+        self.assertEqual(kwargs['json']['sender_id'], 'Vicotech')
 
-    @override_settings(SMS_PROVIDER='ugsms', UGSMS_API_KEY='secret-key', UGSMS_API_URL='https://ugsms.com/api/v1/send')
+    @override_settings(SMS_PROVIDER='ugsms', UGSMS_API_KEY='secret-key', UGSMS_API_URL='https://ugsms.com/api/v2/sms/send')
     @patch('sms.gateway.requests.post')
     def test_ugsms_http_error(self, mock_post):
         mock_resp = MagicMock()
         mock_resp.ok = False
         mock_resp.status_code = 401
-        mock_resp.json.return_value = {'message': 'Unauthorized'}
+        mock_resp.json.return_value = {'success': False, 'message': 'Unauthorized'}
         mock_post.return_value = mock_resp
 
         res = UGSMSGateway().send('+256700000000', 'Hello')
         self.assertFalse(res['success'])
         self.assertEqual(res['error'], 'Unauthorized')
 
-    @override_settings(SMS_PROVIDER='ugsms', UGSMS_API_KEY='secret-key', UGSMS_API_URL='https://ugsms.com/api/v1/send')
+    @override_settings(SMS_PROVIDER='ugsms', UGSMS_API_KEY='secret-key', UGSMS_API_URL='https://ugsms.com/api/v2/sms/send')
     @patch('sms.gateway.requests.post', side_effect=requests.Timeout('timed out'))
     def test_ugsms_network_exception(self, _mock_post):
         res = UGSMSGateway().send('+256700000000', 'Hello')

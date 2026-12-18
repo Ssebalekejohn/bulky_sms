@@ -157,7 +157,7 @@ CELERY_TIMEZONE = 'UTC'
 
 # SMS Provider
 SMS_PROVIDER = env('SMS_PROVIDER', 'ugsms')  # ugsms | mock | africastalking | twilio
-UGSMS_API_URL = env('UGSMS_API_URL', 'https://ugsms.com/api/v1/send')
+UGSMS_API_URL = env('UGSMS_API_URL', 'https://ugsms.com/api/v2/sms/send')
 UGSMS_API_KEY = env('UGSMS_API_KEY', '')
 UGSMS_SENDER_ID = env('UGSMS_SENDER_ID', '')
 UGSMS_TIMEOUT = int(env('UGSMS_TIMEOUT', '15'))

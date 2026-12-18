@@ -14,13 +14,23 @@ def get_gateway():
 
 
 class UGSMSGateway:
-    """UGSMS REST API gateway."""
+    """UGSMS REST API v2 gateway."""
 
     def __init__(self):
         self.api_url = settings.UGSMS_API_URL
         self.api_key = settings.UGSMS_API_KEY
         self.default_sender_id = settings.UGSMS_SENDER_ID
         self.timeout = settings.UGSMS_TIMEOUT
+
+    @staticmethod
+    def format_phone(phone):
+        """UGSMS accepts 07XXXXXXXX or +256XXXXXXXXX; normalize +256/256 to 07XXXXXXXX."""
+        phone = (phone or '').strip()
+        if phone.startswith('+256'):
+            return '0' + phone[4:]
+        if phone.startswith('256') and len(phone) == 12:
+            return '0' + phone[3:]
+        return phone
 
     def send(self, phone, message, sender_id=None):
         if not self.api_key or self.api_key == 'your-ugsms-api-key':
@@ -29,13 +39,13 @@ class UGSMSGateway:
             return {'success': False, 'error': 'UGSMS_API_URL is not configured'}
 
         headers = {
-            'Authorization': f'Bearer {self.api_key}',
+            'X-API-Key': self.api_key,
             'Content-Type': 'application/json',
             'Accept': 'application/json',
         }
         payload = {
-            'number': phone,
-            'message': message,
+            'numbers': self.format_phone(phone),
+            'message_body': message,
         }
         resolved_sender = sender_id or self.default_sender_id
         if resolved_sender:
@@ -53,24 +63,20 @@ class UGSMSGateway:
             except ValueError:
                 data = {}
 
-            if not response.ok:
+            if not response.ok or not isinstance(data, dict) or not data.get('success'):
                 error_msg = (
-                    data.get('message')
-                    or data.get('error')
+                    (data.get('message') or data.get('error') or data.get('details') if isinstance(data, dict) else '')
                     or response.text[:200]
                     or f'HTTP {response.status_code}'
                 )
                 return {'success': False, 'error': str(error_msg)}
 
-            if isinstance(data, dict) and (data.get('success') is False or data.get('status') == 'error'):
-                error_msg = data.get('message') or data.get('error') or 'UGSMS request failed'
-                return {'success': False, 'error': str(error_msg)}
-
-            nested = data.get('data', {}) if isinstance(data, dict) else {}
+            nested = data.get('data') or {}
             if not isinstance(nested, dict):
                 nested = {}
             message_id = (
-                (data.get('message_id') or data.get('id') if isinstance(data, dict) else '')
+                data.get('message_id')
+                or data.get('id')
                 or nested.get('message_id')
                 or nested.get('id')
                 or ''
