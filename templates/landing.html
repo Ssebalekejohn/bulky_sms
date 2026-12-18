@@ -675,15 +675,48 @@
 
         /* API section */
         .api-band {
-            background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 100%);
+            background:
+                radial-gradient(circle at 18% 25%, rgba(14, 124, 134, 0.28) 0%, transparent 48%),
+                radial-gradient(circle at 85% 80%, rgba(255, 92, 27, 0.16) 0%, transparent 45%),
+                linear-gradient(135deg, #021418 0%, #052c34 55%, #073f49 100%);
             color: #fff;
+            position: relative;
         }
+        .api-endpoint-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 0.55rem 0.85rem;
+            margin-bottom: 0.6rem;
+            font-size: 0.84rem;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .api-endpoint-pill:hover {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 159, 67, 0.45);
+        }
+        .api-method {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            min-width: 48px;
+            text-align: center;
+        }
+        .api-method.post { background: rgba(255, 92, 27, 0.22); color: #ff9f43; }
+        .api-method.get { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+        .api-endpoint-pill code { color: #e2e8f0; font-size: 0.82rem; }
         .api-tabs .nav-link {
-            color: rgba(255, 255, 255, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.04);
             border-radius: 999px;
-            padding: 0.38rem 1rem;
-            font-size: 0.85rem;
+            padding: 0.36rem 0.95rem;
+            font-size: 0.82rem;
             font-weight: 600;
         }
         .api-tabs .nav-link.active {
@@ -691,17 +724,30 @@
             border-color: var(--orange-500);
             color: #fff;
         }
-        .code-panel {
-            background: rgba(2, 16, 30, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+        .code-shell {
+            background: rgba(2, 14, 24, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .code-shell-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1.1rem;
+            background: rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .win-dots { display: inline-flex; gap: 6px; }
+        .win-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .code-panel {
+            padding: 1.35rem 1.5rem;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.84rem;
-            line-height: 1.6;
+            line-height: 1.62;
             color: #e2e8f0;
             overflow-x: auto;
         }
@@ -1215,59 +1261,132 @@
     <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-5">
-                <span class="section-eyebrow" style="background:rgba(255,115,0,0.18);color:#ff9f43;">Developer API</span>
-                <h2 class="fw-bold display-6 text-white mb-3">Integrate SMS &amp; Email in Minutes</h2>
+                <span class="section-eyebrow" style="background:rgba(255,92,27,0.18);color:#ff9f43;">Developer API</span>
+                <h2 class="fw-bold display-6 text-white mb-3">Integrate SMS, Email &amp; Custom Domains in Minutes</h2>
                 <p class="text-white-50 mb-4" style="line-height:1.7;">
-                    Trigger OTPs, order updates, and HTML email notifications straight from your app with one API key.
+                    Authenticate once with your <code>X-API-Key</code> header to send UGSMS messages, trigger DKIM-signed emails from verified domains, and query delivery logs.
                 </p>
-                <ul class="list-unstyled text-white-50 mb-4">
-                    <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color:var(--orange-500);"></i><code>POST /api/v1/sms/send/</code> for SMS</li>
-                    <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color:var(--orange-500);"></i><code>POST /api/v1/email/send/</code> for Email</li>
-                    <li class="mb-2"><i class="bi bi-check-circle-fill me-2" style="color:var(--orange-500);"></i>Header auth via <code>X-API-Key</code></li>
-                </ul>
-                <a href="/accounts/register/" class="btn btn-orange">Get Your API Key</a>
+                <div class="mb-4">
+                    <div class="api-endpoint-pill">
+                        <span class="api-method post">POST</span>
+                        <code>/api/v1/sms/send/</code>
+                        <span class="ms-auto small text-white-50">Bulk &amp; OTP SMS</span>
+                    </div>
+                    <div class="api-endpoint-pill">
+                        <span class="api-method post">POST</span>
+                        <code>/api/v1/email/send/</code>
+                        <span class="ms-auto small text-white-50">HTML &amp; Plain Email</span>
+                    </div>
+                    <div class="api-endpoint-pill">
+                        <span class="api-method post">POST</span>
+                        <code>/api/v1/email/domains/</code>
+                        <span class="ms-auto small text-white-50">Custom DKIM</span>
+                    </div>
+                    <div class="api-endpoint-pill">
+                        <span class="api-method get">GET</span>
+                        <code>/api/v1/billing/balance/</code>
+                        <span class="ms-auto small text-white-50">Live Credits</span>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/accounts/register/" class="btn btn-orange">Get Your API Key</a>
+                    <a href="/accounts/profile/" class="btn btn-hero-outline">Manage Keys</a>
+                </div>
             </div>
             <div class="col-lg-7">
-                <ul class="nav nav-pills api-tabs gap-2 mb-3" role="tablist">
+                <ul class="nav nav-pills api-tabs gap-2 mb-3 flex-wrap" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-sms" type="button" role="tab">SMS API</button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-email" type="button" role="tab">Email API</button>
                     </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-domains" type="button" role="tab">Custom Domain</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-python" type="button" role="tab">Python</button>
+                    </li>
                 </ul>
-                <div class="tab-content">
-                    <div class="tab-pane fade show active" id="tab-sms" role="tabpanel">
-                        <div class="code-panel">
-                            <div class="code-c mb-2"># Send Bulk SMS via REST API</div>
-                            <div><span class="code-k">curl</span> -X POST https://wamz.site/api/v1/sms/send/ \</div>
-                            <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"X-API-Key: your-api-key"</span> \</div>
-                            <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"Content-Type: application/json"</span> \</div>
-                            <div class="ms-3"><span class="code-k">-d</span> <span class="code-s">'{</span></div>
-                            <div class="ms-5"><span class="code-s">"to"</span>: [<span class="code-v">"+256700000000"</span>, <span class="code-v">"+256770000000"</span>],</div>
-                            <div class="ms-5"><span class="code-s">"message"</span>: <span class="code-v">"Your verification code is 4829."</span>,</div>
-                            <div class="ms-5"><span class="code-s">"sender_id"</span>: <span class="code-v">"MyBrand"</span></div>
-                            <div class="ms-3"><span class="code-s">}'</span></div>
-                            <br>
-                            <div class="code-c"># 201 Created</div>
-                            <div>{ <span class="code-s">"campaign_id"</span>: <span class="code-v">12</span>, <span class="code-s">"status"</span>: <span class="code-v">"sending"</span>, <span class="code-s">"recipients"</span>: <span class="code-v">2</span>, <span class="code-s">"estimated_credits"</span>: <span class="code-v">2</span> }</div>
+                <div class="code-shell">
+                    <div class="code-shell-top">
+                        <div class="win-dots">
+                            <span style="background:#ff5f56;"></span>
+                            <span style="background:#ffbd2e;"></span>
+                            <span style="background:#27c93f;"></span>
                         </div>
+                        <span class="small text-white-50 font-monospace" style="font-size:0.75rem;">https://wamz.site/api/v1/</span>
+                        <button type="button" id="copyApiBtn" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size:0.74rem;border-radius:999px;">
+                            <i class="bi bi-clipboard me-1"></i>Copy
+                        </button>
                     </div>
-                    <div class="tab-pane fade" id="tab-email" role="tabpanel">
-                        <div class="code-panel">
-                            <div class="code-c mb-2"># Send Bulk Email via REST API</div>
-                            <div><span class="code-k">curl</span> -X POST https://wamz.site/api/v1/email/send/ \</div>
-                            <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"X-API-Key: your-api-key"</span> \</div>
-                            <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"Content-Type: application/json"</span> \</div>
-                            <div class="ms-3"><span class="code-k">-d</span> <span class="code-s">'{</span></div>
-                            <div class="ms-5"><span class="code-s">"to"</span>: [<span class="code-v">"customer@example.com"</span>],</div>
-                            <div class="ms-5"><span class="code-s">"subject"</span>: <span class="code-v">"Order Confirmed"</span>,</div>
-                            <div class="ms-5"><span class="code-s">"body_text"</span>: <span class="code-v">"Your order #4821 is confirmed."</span>,</div>
-                            <div class="ms-5"><span class="code-s">"body_html"</span>: <span class="code-v">"&lt;h2&gt;Order #4821 Confirmed&lt;/h2&gt;"</span></div>
-                            <div class="ms-3"><span class="code-s">}'</span></div>
-                            <br>
-                            <div class="code-c"># 201 Created</div>
-                            <div>{ <span class="code-s">"campaign_id"</span>: <span class="code-v">7</span>, <span class="code-s">"status"</span>: <span class="code-v">"sending"</span>, <span class="code-s">"recipients"</span>: <span class="code-v">1</span>, <span class="code-s">"estimated_credits"</span>: <span class="code-v">1</span> }</div>
+                    <div class="tab-content" id="apiTabContent">
+                        <div class="tab-pane fade show active" id="tab-sms" role="tabpanel">
+                            <div class="code-panel">
+                                <div class="code-c mb-2"># Send Bulk SMS via UGSMS</div>
+                                <div><span class="code-k">curl</span> -X POST https://wamz.site/api/v1/sms/send/ \</div>
+                                <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"X-API-Key: your-api-key"</span> \</div>
+                                <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"Content-Type: application/json"</span> \</div>
+                                <div class="ms-3"><span class="code-k">-d</span> <span class="code-s">'{</span></div>
+                                <div class="ms-5"><span class="code-s">"to"</span>: [<span class="code-v">"+256700000000"</span>, <span class="code-v">"+256770000000"</span>],</div>
+                                <div class="ms-5"><span class="code-s">"message"</span>: <span class="code-v">"Your verification code is 4829."</span>,</div>
+                                <div class="ms-5"><span class="code-s">"sender_id"</span>: <span class="code-v">"Vicotech"</span></div>
+                                <div class="ms-3"><span class="code-s">}'</span></div>
+                                <br>
+                                <div class="code-c"># 201 Created</div>
+                                <div>{ <span class="code-s">"campaign_id"</span>: <span class="code-v">12</span>, <span class="code-s">"status"</span>: <span class="code-v">"sending"</span>, <span class="code-s">"recipients"</span>: <span class="code-v">2</span>, <span class="code-s">"estimated_credits"</span>: <span class="code-v">2</span> }</div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="tab-email" role="tabpanel">
+                            <div class="code-panel">
+                                <div class="code-c mb-2"># Send Email from Your Verified Domain</div>
+                                <div><span class="code-k">curl</span> -X POST https://wamz.site/api/v1/email/send/ \</div>
+                                <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"X-API-Key: your-api-key"</span> \</div>
+                                <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"Content-Type: application/json"</span> \</div>
+                                <div class="ms-3"><span class="code-k">-d</span> <span class="code-s">'{</span></div>
+                                <div class="ms-5"><span class="code-s">"to"</span>: [<span class="code-v">"customer@example.com"</span>],</div>
+                                <div class="ms-5"><span class="code-s">"from_name"</span>: <span class="code-v">"Acme Shop"</span>,</div>
+                                <div class="ms-5"><span class="code-s">"from_email"</span>: <span class="code-v">"noreply@hisdomain.com"</span>,</div>
+                                <div class="ms-5"><span class="code-s">"subject"</span>: <span class="code-v">"Order #4821 Confirmed"</span>,</div>
+                                <div class="ms-5"><span class="code-s">"body_text"</span>: <span class="code-v">"Your order #4821 is confirmed."</span>,</div>
+                                <div class="ms-5"><span class="code-s">"body_html"</span>: <span class="code-v">"&lt;h2&gt;Order #4821 Confirmed&lt;/h2&gt;"</span></div>
+                                <div class="ms-3"><span class="code-s">}'</span></div>
+                                <br>
+                                <div class="code-c"># 201 Created</div>
+                                <div>{ <span class="code-s">"campaign_id"</span>: <span class="code-v">7</span>, <span class="code-s">"status"</span>: <span class="code-v">"sending"</span>, <span class="code-s">"recipients"</span>: <span class="code-v">1</span>, <span class="code-s">"estimated_credits"</span>: <span class="code-v">1</span> }</div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="tab-domains" role="tabpanel">
+                            <div class="code-panel">
+                                <div class="code-c mb-2"># Register &amp; Generate DKIM Key for a Customer Domain</div>
+                                <div><span class="code-k">curl</span> -X POST https://wamz.site/api/v1/email/domains/ \</div>
+                                <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"X-API-Key: your-api-key"</span> \</div>
+                                <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"Content-Type: application/json"</span> \</div>
+                                <div class="ms-3"><span class="code-k">-d</span> <span class="code-s">'{"domain": "hisdomain.com"}'</span></div>
+                                <br>
+                                <div class="code-c"># Returns SPF &amp; DKIM TXT records, then verify:</div>
+                                <div><span class="code-k">curl</span> -X POST https://wamz.site/api/v1/email/domains/1/verify/ \</div>
+                                <div class="ms-3"><span class="code-k">-H</span> <span class="code-s">"X-API-Key: your-api-key"</span></div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="tab-python" role="tabpanel">
+                            <div class="code-panel">
+                                <div class="code-c mb-2"># Python Integration (SMS &amp; Email)</div>
+                                <div><span class="code-k">import</span> requests</div>
+                                <br>
+                                <div>resp = requests.post(</div>
+                                <div class="ms-4"><span class="code-s">"https://wamz.site/api/v1/email/send/"</span>,</div>
+                                <div class="ms-4">headers={<span class="code-s">"X-API-Key"</span>: <span class="code-v">"your-api-key"</span>},</div>
+                                <div class="ms-4">json={</div>
+                                <div class="ms-5"><span class="code-s">"to"</span>: [<span class="code-v">"user@example.com"</span>],</div>
+                                <div class="ms-5"><span class="code-s">"subject"</span>: <span class="code-v">"Welcome"</span>,</div>
+                                <div class="ms-5"><span class="code-s">"body_text"</span>: <span class="code-v">"Your OTP is 492810"</span>,</div>
+                                <div class="ms-5"><span class="code-s">"from_email"</span>: <span class="code-v">"noreply@hisdomain.com"</span>,</div>
+                                <div class="ms-4">},</div>
+                                <div class="ms-4">timeout=<span class="code-v">15</span>,</div>
+                                <div>)</div>
+                                <div><span class="code-k">print</span>(resp.status_code, resp.json())</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1335,6 +1454,21 @@
     window.addEventListener('scroll', () => {
         nav.classList.toggle('scrolled', window.scrollY > 24);
     });
+
+    const copyApiBtn = document.getElementById('copyApiBtn');
+    if (copyApiBtn) {
+        copyApiBtn.addEventListener('click', async () => {
+            const activePanel = document.querySelector('#apiTabContent .tab-pane.active .code-panel');
+            if (!activePanel) return;
+            try {
+                await navigator.clipboard.writeText(activePanel.innerText.trim());
+                copyApiBtn.innerHTML = '<i class="bi bi-check2 me-1"></i>Copied';
+                setTimeout(() => {
+                    copyApiBtn.innerHTML = '<i class="bi bi-clipboard me-1"></i>Copy';
+                }, 1500);
+            } catch (e) {}
+        });
+    }
 
     (function initAnimations() {
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
