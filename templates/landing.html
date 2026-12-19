@@ -140,76 +140,63 @@
             transform: translateY(-1px);
         }
 
-        /* Hero (Airy Light Minimal + Curved Fanned Cards) */
+        /* Hero (Original Dark Teal Background + Curved Fanned Cards) */
         .hero {
             background:
-                radial-gradient(circle at 50% 18%, rgba(14, 124, 134, 0.08) 0%, transparent 55%),
-                radial-gradient(circle at 20% 70%, rgba(255, 92, 27, 0.06) 0%, transparent 45%),
-                linear-gradient(180deg, #f3f6f8 0%, #ffffff 100%);
+                radial-gradient(circle at 18% 20%, rgba(45, 212, 191, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 86% 78%, rgba(255, 92, 27, 0.20) 0%, transparent 44%),
+                linear-gradient(135deg, #02161b 0%, #053942 52%, #0c6d77 100%);
             position: relative;
             overflow: hidden;
-            padding: 3.75rem 0 4.25rem;
+            padding: 3.5rem 0 4rem;
             text-align: center;
         }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 26px 26px;
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 90%);
+            -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 90%);
+            pointer-events: none;
+        }
         .hero-title {
-            font-size: clamp(2.15rem, 4.3vw, 3.65rem);
+            font-size: clamp(2.1rem, 4.1vw, 3.5rem);
             font-weight: 800;
-            color: #111827;
-            line-height: 1.08;
-            letter-spacing: -0.03em;
-            max-width: 720px;
-            margin: 0 auto 2.5rem;
+            color: #fff;
+            line-height: 1.09;
+            letter-spacing: -0.028em;
+            max-width: 740px;
+            margin: 0 auto 2.35rem;
+        }
+        .hero-accent {
+            background: linear-gradient(90deg, #ff9f43 0%, #ff5c1b 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
         .hero-subtitle {
-            color: #4b5563;
-            font-size: 1.05rem;
-            line-height: 1.6;
-            max-width: 500px;
-            margin: 2.25rem auto 1.6rem;
-        }
-        .btn-dark-pill {
-            background: #14171a;
-            color: #fff;
-            border: none;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 0.94rem;
-            padding: 0.72rem 1.65rem;
-            box-shadow: 0 10px 24px rgba(17, 24, 39, 0.16);
-            transition: transform 0.16s ease, background 0.16s ease;
-        }
-        .btn-dark-pill:hover {
-            background: var(--orange-500);
-            color: #fff;
-            transform: translateY(-2px);
-        }
-        .btn-soft-pill {
-            background: #f1f4f6;
-            color: #1f2937;
-            border: 1px solid #e2e8f0;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 0.94rem;
-            padding: 0.72rem 1.55rem;
-            transition: transform 0.16s ease, background 0.16s ease;
-        }
-        .btn-soft-pill:hover {
-            background: #e2e8f0;
-            color: #111827;
-            transform: translateY(-2px);
+            color: rgba(255, 255, 255, 0.84);
+            font-size: 1.04rem;
+            line-height: 1.62;
+            max-width: 520px;
+            margin: 2.2rem auto 1.6rem;
         }
         .btn-hero-outline {
             border: 1.5px solid rgba(255, 255, 255, 0.45);
             color: #fff;
             border-radius: 999px;
             font-weight: 600;
-            padding: 0.65rem 1.35rem;
-            background: rgba(255, 255, 255, 0.06);
+            padding: 0.65rem 1.45rem;
+            background: rgba(255, 255, 255, 0.08);
+            transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
         }
         .btn-hero-outline:hover {
-            background: rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.16);
             color: #fff;
             border-color: #fff;
+            transform: translateY(-1px);
         }
 
         /* Curved Fanned Hero Deck */
@@ -272,8 +259,8 @@
             position: relative;
             overflow: hidden;
             margin-left: -24px;
-            box-shadow: 0 18px 38px rgba(15, 23, 42, 0.18);
-            border: 2px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 22px 44px rgba(2, 16, 27, 0.42);
+            border: 2px solid rgba(255, 255, 255, 0.32);
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
             cursor: default;
         }
@@ -861,11 +848,11 @@
 
         @media (max-width: 991.98px) {
             .hero { padding: 2.75rem 0 3.25rem; }
-            .fan-card { width: 122px; height: 152px; padding: 0.75rem 0.65rem; margin-left: -20px; }
-            .fc-4 { width: 132px; height: 162px; }
-            .hero-phone-img { max-width: 112px; }
+            .fan-card { width: 118px; height: 148px; padding: 0.75rem 0.65rem; margin-left: -22px; }
+            .fc-4 { width: 128px; height: 158px; }
+            .hero-phone-img { max-width: 108px; }
             .fan-card h6 { font-size: 0.82rem; }
-            .fan-card p { font-size: 0.66rem; }
+            .fan-card p { font-size: 0.65rem; }
             .fan-tag-left { left: 10%; }
             .fan-tag-right { right: 8%; }
             .chevron-row { flex-direction: column; }
@@ -879,23 +866,56 @@
             .section-pad { padding: 3.5rem 0; }
         }
 
+        @media (max-width: 767.98px) {
+            .fan-card { width: 96px; height: 128px; padding: 0.6rem 0.52rem; margin-left: -24px; border-radius: 16px; }
+            .fc-4 { width: 108px; height: 138px; padding-bottom: 0; }
+            .hero-phone-img { max-width: 90px; }
+            .fan-card-chip { font-size: 0.58rem; padding: 0.16rem 0.42rem; }
+            .fan-card h6 { font-size: 0.74rem; }
+            .fan-card p { font-size: 0.58rem; line-height: 1.25; }
+        }
+
         @media (max-width: 575.98px) {
-            .hero { padding: 2.25rem 0 2.75rem; }
-            .fan-tag { display: none; }
+            .hero { padding: 2.15rem 0 2.65rem; }
+            .hero-title { font-size: 1.85rem; margin-bottom: 1.75rem; }
+            .fan-stage { padding-top: 1.7rem; }
+            .fan-tag {
+                font-size: 0.7rem;
+                padding: 0.25rem 0.65rem;
+                top: -4px;
+            }
+            .fan-tag-left { left: 9%; }
+            .fan-tag-right { right: 7%; }
             .fan-deck {
-                flex-wrap: wrap;
-                gap: 0.65rem;
-                padding-top: 0;
+                flex-wrap: nowrap;
+                justify-content: center;
+                padding: 0.65rem 0 0.4rem;
             }
+            /* Keep 5 overlapping fanned cards intact on phones instead of breaking into separate boxes */
+            .fc-1, .fc-7 { display: none; }
             .fan-card {
-                width: calc(50% - 0.35rem);
-                height: 145px;
-                margin-left: 0 !important;
-                transform: none !important;
+                width: 82px;
+                height: 112px;
+                padding: 0.55rem 0.48rem;
+                border-radius: 15px;
+                margin-left: -24px;
             }
-            .fc-4 { width: 100%; height: 155px; order: -1; }
-            .fc-7 { display: none; }
-            .hero-phone-img { max-width: 125px; }
+            .fc-2 { margin-left: 0; transform: rotate(-10deg) translateY(12px); }
+            .fc-3 { transform: rotate(-5deg) translateY(4px); }
+            .fc-4 {
+                width: 94px;
+                height: 124px;
+                padding: 0.55rem 0.45rem 0;
+                transform: rotate(0deg) translateY(-4px);
+            }
+            .fc-5 { transform: rotate(5deg) translateY(4px); }
+            .fc-6 { transform: rotate(10deg) translateY(12px); }
+            .hero-phone-img { max-width: 78px; margin-top: 0.2rem; }
+            .fan-card-chip { font-size: 0.5rem; padding: 0.14rem 0.36rem; gap: 0.18rem; }
+            .fan-card h6 { font-size: 0.68rem; margin-bottom: 0.12rem; }
+            .fan-card p { font-size: 0.55rem; line-height: 1.2; overflow-wrap: anywhere; }
+            .fan-card code { font-size: 0.52rem; }
+            .hero-subtitle { font-size: 0.94rem; margin: 1.5rem auto 1.25rem; }
             .hero-cta .btn { width: 100%; }
             .showcase-card { padding: 1.5rem 1.15rem 0; min-height: 330px; }
             .sc-sms .sc-sheet-back, .sc-sms .sc-sheet-front { width: 88%; }
@@ -953,7 +973,7 @@
 
 <section class="hero">
     <div class="container position-relative" style="z-index:1;">
-        <h1 class="hero-title">Your messages matter.<br>Send SMS &amp; Email that deliver.</h1>
+        <h1 class="hero-title">Your messages matter.<br>Send <span class="hero-accent">SMS &amp; Email</span> that deliver.</h1>
 
         <div class="fan-stage">
             <span class="fan-tag fan-tag-left">@ugsms</span>
@@ -1014,8 +1034,8 @@
             Businesses can reach customers by Bulk SMS via UGSMS and DKIM-verified HTML Email from their own domain — all from one wallet.
         </p>
         <div class="d-flex justify-content-center flex-wrap gap-2 hero-cta">
-            <a href="/accounts/register/" class="btn btn-dark-pill">Create Free Account</a>
-            <a href="#channels" class="btn btn-soft-pill">Read more</a>
+            <a href="/accounts/register/" class="btn btn-orange btn-lg px-4">Create Free Account</a>
+            <a href="#channels" class="btn btn-hero-outline">Read more</a>
         </div>
     </div>
 </section>
