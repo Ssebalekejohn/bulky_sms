@@ -19,7 +19,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Message</label>
                         <textarea name="message" class="form-control" rows="5" id="messageText" maxlength="1600">{{ form.message.value|default:'' }}</textarea>
-                        <div class="form-text"><span id="charCount">0</span>/160 &bull; <span id="smsCount">1</span> part(s)</div>
+                        <div class="form-text"><span id="charCount">0</span>/{{ chars_per_sms|default:160 }} &bull; <span id="smsCount">1</span> part(s)</div>
                         {% for err in form.message.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
                     </div>
                     <div class="row">
@@ -75,11 +75,12 @@
 {% endblock %}
 {% block extra_js %}
 <script>
+const CHARS_PER_SMS = {{ chars_per_sms|default:160 }};
 const msgEl = document.getElementById('messageText');
 msgEl.addEventListener('input', () => {
     const len = msgEl.value.length;
     document.getElementById('charCount').textContent = len;
-    document.getElementById('smsCount').textContent = Math.max(1, Math.ceil(len / 160));
+    document.getElementById('smsCount').textContent = Math.max(1, Math.ceil(len / CHARS_PER_SMS));
 });
 </script>
 {% endblock %}

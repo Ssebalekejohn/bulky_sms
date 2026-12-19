@@ -2,7 +2,10 @@
 {% block title %}Buy Credits - BulkSMS{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-    <h4>Buy SMS Credits</h4>
+    <div>
+        <h4 class="mb-0">Buy SMS &amp; Email Credits</h4>
+        <div class="text-muted small">{{ pricing.chars_per_sms }} characters = 1 SMS part &bull; Default rate {{ pricing.default_price_per_sms }} {{ pricing.currency }}/SMS</div>
+    </div>
     <span class="badge bg-primary fs-6"><i class="bi bi-coin me-1"></i>{{ balance.credits }} Credits</span>
 </div>
 <div class="row g-3 mb-4">
@@ -12,9 +15,9 @@
             {% if forloop.counter == 2 %}<div class="card-header bg-primary text-white text-center small">Most Popular</div>{% endif %}
             <div class="card-body text-center">
                 <h5>{{ package.name }}</h5>
-                <h2 class="text-primary">{{ package.credits }}<small class="fs-6 text-muted"> credits</small></h2>
-                <h4>${{ package.price }}</h4>
-                <p class="text-muted small">${{ package.price_per_credit|floatformat:4 }} per credit</p>
+                <h2 class="text-primary">{{ package.credits }}<small class="fs-6 text-muted"> SMS</small></h2>
+                <h4>{{ package.price }} <small class="fs-6 text-muted">{{ pricing.currency }}</small></h4>
+                <p class="text-muted small">{{ package.price_per_credit|floatformat:2 }} {{ pricing.currency }} per SMS</p>
                 <form method="post" action="{% url 'purchase_package' package.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-{% if forloop.counter == 2 %}primary{% else %}outline-primary{% endif %} w-100">

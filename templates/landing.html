@@ -1185,9 +1185,32 @@
         <div class="text-center mb-5">
             <span class="section-eyebrow">Pricing</span>
             <h2 class="section-title">Simple, Transparent Credit Packages</h2>
-            <p class="text-muted mt-2">One credit balance works for both SMS and Email campaigns.</p>
+            <p class="text-muted mt-2">
+                One credit balance works for SMS &amp; Email &bull; <strong>{{ pricing.chars_per_sms|default:160 }} chars = 1 SMS</strong>
+            </p>
         </div>
         <div class="row g-4 justify-content-center">
+            {% if packages %}
+            {% for pkg in packages %}
+            <div class="col-md-6 col-lg-3">
+                <div class="tag-hang-wrap">
+                    <div class="pricing-tag-card {% cycle 'tag-sky' 'tag-coral' 'tag-mint' 'tag-ocean' %}">
+                        <span class="tag-hole" aria-hidden="true"></span>
+                        {% if forloop.counter == 2 %}<span class="popular-tag">Most Popular</span>{% endif %}
+                        <h5 class="fw-bold">{{ pkg.name }}</h5>
+                        <div class="price-val my-2">{{ pkg.price|floatformat:0 }} <span class="fs-6">{{ pricing.currency|default:'UGX' }}</span></div>
+                        <p class="text-muted small mb-2"><strong>{{ pkg.credits }}</strong> SMS / Email credits</p>
+                        <ul class="pricing-list">
+                            <li><i class="bi bi-check-circle-fill"></i> {{ pkg.price_per_credit|floatformat:2 }} {{ pricing.currency|default:'UGX' }} per SMS</li>
+                            <li><i class="bi bi-check-circle-fill"></i> {{ pricing.chars_per_sms|default:160 }} chars = 1 SMS part</li>
+                            <li><i class="bi bi-check-circle-fill"></i> REST API &amp; scheduled sends</li>
+                        </ul>
+                        <a href="/accounts/register/" class="btn {% if forloop.counter == 2 or forloop.counter == 4 %}btn-orange{% elif forloop.counter == 3 %}text-white fw-bold rounded-pill{% else %}btn-navy{% endif %} w-100 mt-auto" {% if forloop.counter == 3 %}style="background:#059669;"{% endif %}>Get Started</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
             <div class="col-md-6 col-lg-3">
                 <div class="tag-hang-wrap">
                     <div class="pricing-tag-card tag-sky">
@@ -1253,6 +1276,7 @@
                     </div>
                 </div>
             </div>
+            {% endif %}
         </div>
     </div>
 </section>

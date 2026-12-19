@@ -216,6 +216,13 @@
                 <li><a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i class="bi bi-person me-2"></i>Profile &amp; API</a></li>
                 <li><a href="{% url 'landing' %}" class="nav-link"><i class="bi bi-globe me-2"></i>Public Site</a></li>
             </ul>
+            {% if user.is_staff %}
+            <div class="section-label">Admin</div>
+            <ul class="nav flex-column gap-1 mb-2">
+                <li><a href="{% url 'custom_admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'custom_admin_dashboard' or request.resolver_match.url_name == 'admin_panel_shortcut' %}active{% endif %}"><i class="bi bi-shield-lock me-2"></i>System Admin</a></li>
+                <li><a href="/admin/" class="nav-link" target="_blank"><i class="bi bi-sliders me-2"></i>Django Admin</a></li>
+            </ul>
+            {% endif %}
             <div class="mt-auto pt-3 border-top border-white border-opacity-10">
                 <div class="px-2 pb-2 small" style="color:#9fbec4;">
                     <i class="bi bi-person-circle me-1"></i>{{ user.username }}

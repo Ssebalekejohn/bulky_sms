@@ -7,7 +7,8 @@ from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-from billing.models import CreditBalance
+from billing.analytics import build_client_sms_charts
+from billing.models import CreditBalance, SMSPricingSettings
 from email_app.models import EmailContact, EmailLog
 from .models import SMSCampaign, SMSRecipient, Contact, SMSLog
 from .forms import QuickSMSForm, CampaignForm, CSVUploadForm, ContactForm
@@ -28,13 +29,21 @@ def dashboard(request):
         'email_sent': EmailLog.objects.filter(user=request.user, status='sent').count(),
         'balance': balance.credits,
         'sms_provider': (settings.SMS_PROVIDER or 'mock').upper(),
+        'chars_per_sms': SMSPricingSettings.get_chars_per_sms(),
     }
-    return render(request, 'sms/dashboard.html', {'stats': stats, 'campaigns': campaigns, 'recent_logs': recent_logs})
+    charts = build_client_sms_charts(request.user)
+    return render(request, 'sms/dashboard.html', {
+        'stats': stats,
+        'campaigns': campaigns,
+        'recent_logs': recent_logs,
+        'charts': charts,
+    })
 
 
 @login_required
 def quick_send(request):
     balance, _ = CreditBalance.objects.get_or_create(user=request.user)
+    chars_per_sms = SMSPricingSettings.get_chars_per_sms()
     if request.method == 'POST':
         form = QuickSMSForm(request.POST)
         if form.is_valid():
@@ -45,12 +54,12 @@ def quick_send(request):
             sender_id = form.cleaned_data.get('sender_id') or request.user.sender_id
             scheduled_at = form.cleaned_data.get('scheduled_at')
 
-            sms_parts = max(1, (len(message) + 159) // 160)
+            sms_parts = max(1, (len(message) + chars_per_sms - 1) // chars_per_sms)
             required_credits = len(phones) * sms_parts
 
             if balance.credits < required_credits:
                 messages.error(request, f'Insufficient credits. Need {required_credits}, have {balance.credits}.')
-                return render(request, 'sms/quick_send.html', {'form': form, 'balance': balance})
+                return render(request, 'sms/quick_send.html', {'form': form, 'balance': balance, 'chars_per_sms': chars_per_sms})
 
             with transaction.atomic():
                 campaign = SMSCampaign.objects.create(
@@ -76,7 +85,7 @@ def quick_send(request):
             return redirect('campaign_list')
     else:
         form = QuickSMSForm()
-    return render(request, 'sms/quick_send.html', {'form': form, 'balance': balance})
+    return render(request, 'sms/quick_send.html', {'form': form, 'balance': balance, 'chars_per_sms': chars_per_sms})
 
 
 @login_required
@@ -97,6 +106,7 @@ def create_campaign(request):
     balance, _ = CreditBalance.objects.get_or_create(user=request.user)
     contacts = Contact.objects.filter(user=request.user)
     groups = contacts.values_list('group', flat=True).distinct().exclude(group='')
+    chars_per_sms = SMSPricingSettings.get_chars_per_sms()
 
     if request.method == 'POST':
         form = CampaignForm(request.POST)
@@ -113,15 +123,15 @@ def create_campaign(request):
 
             if not ordered_phones:
                 messages.error(request, 'Please select at least one recipient.')
-                return render(request, 'sms/create_campaign.html', {'form': form, 'contacts': contacts, 'groups': groups, 'balance': balance})
+                return render(request, 'sms/create_campaign.html', {'form': form, 'contacts': contacts, 'groups': groups, 'balance': balance, 'chars_per_sms': chars_per_sms})
 
             message = form.cleaned_data['message']
-            sms_parts = max(1, (len(message) + 159) // 160)
+            sms_parts = max(1, (len(message) + chars_per_sms - 1) // chars_per_sms)
             required_credits = len(ordered_phones) * sms_parts
 
             if balance.credits < required_credits:
                 messages.error(request, f'Insufficient credits. Need {required_credits}, have {balance.credits}.')
-                return render(request, 'sms/create_campaign.html', {'form': form, 'contacts': contacts, 'groups': groups, 'balance': balance})
+                return render(request, 'sms/create_campaign.html', {'form': form, 'contacts': contacts, 'groups': groups, 'balance': balance, 'chars_per_sms': chars_per_sms})
 
             with transaction.atomic():
                 campaign = form.save(commit=False)
@@ -145,7 +155,7 @@ def create_campaign(request):
             return redirect('campaign_list')
     else:
         form = CampaignForm()
-    return render(request, 'sms/create_campaign.html', {'form': form, 'contacts': contacts, 'groups': groups, 'balance': balance})
+    return render(request, 'sms/create_campaign.html', {'form': form, 'contacts': contacts, 'groups': groups, 'balance': balance, 'chars_per_sms': chars_per_sms})
 
 
 @login_required

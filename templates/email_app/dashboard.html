@@ -91,6 +91,33 @@
 <div class="row g-3 mb-4">
     <div class="col-lg-8">
         <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-bar-chart-fill me-2" style="color:var(--coral-500);"></i>Email Performance (Last 7 Days)
+            </div>
+            <div class="card-body">
+                <div style="position:relative;height:250px;">
+                    <canvas id="clientEmailBar"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart-fill me-2" style="color:var(--teal-700);"></i>Delivery &amp; Source Split
+            </div>
+            <div class="card-body">
+                <div style="position:relative;height:250px;">
+                    <canvas id="clientEmailDonut"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-envelope-paper me-2" style="color:var(--coral-500);"></i>Recent Email Campaigns</span>
                 <a href="{% url 'email_campaign_list' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
@@ -162,4 +189,45 @@
         </div>
     </div>
 </div>
+{{ charts|json_script:"client-email-charts" }}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const emailData = JSON.parse(document.getElementById('client-email-charts').textContent);
+new Chart(document.getElementById('clientEmailBar'), {
+    type: 'bar',
+    data: {
+        labels: emailData.labels,
+        datasets: [
+            { label: 'Emails Sent', data: emailData.email_sent_series, backgroundColor: '#ff5c1b', borderRadius: 6 },
+            { label: 'Emails Failed', data: emailData.email_failed_series, backgroundColor: '#ef4444', borderRadius: 6 },
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+});
+
+new Chart(document.getElementById('clientEmailDonut'), {
+    type: 'doughnut',
+    data: {
+        labels: emailData.donut_labels.concat(emailData.source_labels),
+        datasets: [{
+            data: emailData.donut_values.concat(emailData.source_values),
+            backgroundColor: ['#10b981', '#ef4444', '#09525e', '#ff9f43'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+</script>
 {% endblock %}

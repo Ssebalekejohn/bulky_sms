@@ -110,12 +110,12 @@ def process_scheduled_campaigns():
 def send_single_sms_task(self, user_id, phone, message, sender_id=None, source='api'):
     from .models import SMSLog
     from .gateway import get_gateway
-    from billing.models import CreditBalance, Transaction
+    from billing.models import CreditBalance, Transaction, SMSPricingSettings
     from django.contrib.auth import get_user_model
     User = get_user_model()
 
     user = User.objects.get(pk=user_id)
-    unit_cost = max(1, (len(message) + 159) // 160)
+    unit_cost = SMSPricingSettings.calculate_sms_parts(message)
 
     with transaction.atomic():
         balance, _ = CreditBalance.objects.get_or_create(user=user)

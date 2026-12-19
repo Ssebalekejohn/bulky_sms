@@ -8,6 +8,7 @@ from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from billing.analytics import build_client_email_charts
 from billing.models import CreditBalance
 from .domains import generate_dkim_keypair, verify_domain_dns
 from .models import EmailCampaign, EmailRecipient, EmailContact, EmailLog, SenderDomain
@@ -39,11 +40,13 @@ def email_dashboard(request):
         'total_sent': EmailLog.objects.filter(user=request.user, status='sent').count(),
     }
     balance, _ = CreditBalance.objects.get_or_create(user=request.user)
+    charts = build_client_email_charts(request.user)
     return render(request, 'email_app/dashboard.html', {
         'stats': stats,
         'campaigns': campaigns,
         'recent_logs': recent_logs,
         'balance': balance,
+        'charts': charts,
     })
 
 

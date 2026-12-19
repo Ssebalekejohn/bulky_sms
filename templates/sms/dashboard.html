@@ -94,6 +94,34 @@
     <div class="col-lg-8">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bar-chart-fill me-2" style="color:var(--teal-700);"></i>SMS Performance (Last 7 Days)</span>
+                <span class="badge bg-light text-dark border">1 SMS = {{ stats.chars_per_sms }} chars</span>
+            </div>
+            <div class="card-body">
+                <div style="position:relative;height:250px;">
+                    <canvas id="clientSmsBar"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart-fill me-2" style="color:var(--coral-500);"></i>Delivery &amp; Channel Mix
+            </div>
+            <div class="card-body">
+                <div style="position:relative;height:250px;">
+                    <canvas id="clientSmsDonut"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-megaphone me-2" style="color:var(--coral-500);"></i>Recent SMS Campaigns</span>
                 <a href="{% url 'campaign_list' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
             </div>
@@ -206,4 +234,45 @@
         </div>
     </div>
 </div>
+{{ charts|json_script:"client-sms-charts" }}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const smsData = JSON.parse(document.getElementById('client-sms-charts').textContent);
+new Chart(document.getElementById('clientSmsBar'), {
+    type: 'bar',
+    data: {
+        labels: smsData.labels,
+        datasets: [
+            { label: 'SMS Delivered', data: smsData.sms_sent_series, backgroundColor: '#0e7c86', borderRadius: 6 },
+            { label: 'SMS Failed', data: smsData.sms_failed_series, backgroundColor: '#ef4444', borderRadius: 6 },
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+});
+
+new Chart(document.getElementById('clientSmsDonut'), {
+    type: 'doughnut',
+    data: {
+        labels: smsData.donut_labels,
+        datasets: [{
+            data: smsData.donut_values,
+            backgroundColor: ['#0e7c86', '#ef4444', '#ff5c1b', '#f59e0b'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+</script>
 {% endblock %}

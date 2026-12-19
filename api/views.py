@@ -14,7 +14,7 @@ from .serializers import (
 from sms.models import SMSCampaign, SMSRecipient, Contact, SMSLog
 from email_app.domains import generate_dkim_keypair, verify_domain_dns
 from email_app.models import EmailCampaign, EmailRecipient, EmailContact, EmailLog, SenderDomain
-from billing.models import CreditBalance, Transaction
+from billing.models import CreditBalance, Transaction, SMSPricingSettings
 
 
 API_AUTH = [APIKeyAuthentication]
@@ -35,7 +35,7 @@ class SendSMSView(APIView):
         sender_id = data.get('sender_id') or request.user.sender_id
         scheduled_at = data.get('scheduled_at')
 
-        sms_parts = max(1, (len(message) + 159) // 160)
+        sms_parts = SMSPricingSettings.calculate_sms_parts(message)
         required_credits = len(phones) * sms_parts
 
         balance, _ = CreditBalance.objects.get_or_create(user=request.user)

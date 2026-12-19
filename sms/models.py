@@ -48,8 +48,9 @@ class SMSCampaign(models.Model):
 
     @property
     def sms_parts(self):
-        """Calculate number of SMS parts (160 chars per part)"""
-        return max(1, (len(self.message) + 159) // 160)
+        """Calculate number of SMS parts using configured character length."""
+        from billing.models import SMSPricingSettings
+        return SMSPricingSettings.calculate_sms_parts(self.message)
 
 
 class SMSRecipient(models.Model):
