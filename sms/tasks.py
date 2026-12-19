@@ -9,7 +9,7 @@ def send_campaign_task(self, campaign_id):
     from .gateway import get_gateway
     from billing.models import CreditBalance, Transaction
 
-    campaign = SMSCampaign.objects.select_related('user').get(pk=campaign_id)
+    campaign = SMSCampaign.objects.select_related('user', 'app').get(pk=campaign_id)
     pending_recipients = list(campaign.recipients.filter(status='pending'))
     if not pending_recipients:
         if campaign.status not in ('completed', 'failed'):
@@ -58,6 +58,7 @@ def send_campaign_task(self, campaign_id):
             recipient.save(update_fields=['status', 'message_id', 'error_message', 'sent_at'])
             logs_to_create.append(SMSLog(
                 user=campaign.user,
+                app=campaign.app,
                 phone=recipient.phone,
                 message=campaign.message,
                 sender_id=sender_id or '',
@@ -78,10 +79,12 @@ def send_campaign_task(self, campaign_id):
     finally:
         actual_cost = newly_sent * unit_cost
         refund = reserved - actual_cost
+        remaining_balance = 0
         with transaction.atomic():
+            bal = CreditBalance.objects.select_for_update().get(user=campaign.user)
             if refund > 0:
-                bal = CreditBalance.objects.select_for_update().get(user=campaign.user)
                 bal.add(refund)
+            remaining_balance = bal.credits
             if actual_cost > 0:
                 Transaction.objects.create(
                     user=campaign.user,
@@ -94,6 +97,8 @@ def send_campaign_task(self, campaign_id):
                 SMSLog.objects.bulk_create(logs_to_create)
             campaign.credits_used += actual_cost
             campaign.save(update_fields=['sent_count', 'failed_count', 'credits_used'])
+        from accounts.webhooks import emit_campaign_webhooks
+        emit_campaign_webhooks(campaign, 'sms.completed', actual_cost, remaining_balance)
 
 
 @shared_task

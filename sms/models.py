@@ -27,6 +27,7 @@ class SMSCampaign(models.Model):
     ]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='campaigns')
+    app = models.ForeignKey('accounts.ProductApp', null=True, blank=True, on_delete=models.SET_NULL, related_name='sms_campaigns')
     name = models.CharField(max_length=100)
     message = models.TextField(max_length=1600)
     sender_id = models.CharField(max_length=11, blank=True)
@@ -73,6 +74,7 @@ class SMSLog(models.Model):
     STATUS = [('sent', 'Sent'), ('failed', 'Failed'), ('delivered', 'Delivered')]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sms_logs')
+    app = models.ForeignKey('accounts.ProductApp', null=True, blank=True, on_delete=models.SET_NULL, related_name='sms_logs')
     phone = models.CharField(max_length=20)
     message = models.TextField()
     sender_id = models.CharField(max_length=11, blank=True)

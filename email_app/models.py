@@ -12,6 +12,7 @@ class EmailCampaign(models.Model):
     ]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='email_campaigns')
+    app = models.ForeignKey('accounts.ProductApp', null=True, blank=True, on_delete=models.SET_NULL, related_name='email_campaigns')
     name = models.CharField(max_length=100)
     subject = models.CharField(max_length=255)
     body_text = models.TextField(help_text='Plain text version')
@@ -54,6 +55,7 @@ class EmailLog(models.Model):
     STATUS = [('sent', 'Sent'), ('failed', 'Failed')]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='email_logs')
+    app = models.ForeignKey('accounts.ProductApp', null=True, blank=True, on_delete=models.SET_NULL, related_name='email_logs')
     to_email = models.EmailField()
     subject = models.CharField(max_length=255)
     body_text = models.TextField()

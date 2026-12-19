@@ -19,7 +19,9 @@ urlpatterns = [
     path('email/domains/', views.SenderDomainListCreateView.as_view(), name='api_email_domains'),
     path('email/domains/<int:pk>/', views.SenderDomainDetailView.as_view(), name='api_email_domain_detail'),
     path('email/domains/<int:pk>/verify/', views.VerifySenderDomainView.as_view(), name='api_email_domain_verify'),
-    # Billing
+    # Billing & Multi-App
     path('billing/balance/', views.CreditBalanceView.as_view(), name='api_balance'),
     path('billing/transactions/', views.TransactionListView.as_view(), name='api_transactions'),
+    path('apps/', views.AppStatsView.as_view(), name='api_apps'),
+    path('templates/', views.MessageTemplateListView.as_view(), name='api_templates'),
 ]

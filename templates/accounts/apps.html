@@ -1,0 +1,520 @@
+{% extends 'base.html' %}
+{% block title %}Apps &amp; Keys - BulkSMS &amp; Email{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <h4 class="fw-bold mb-0" style="color:var(--teal-900);">Connected Apps &amp; Templates</h4>
+            <span class="badge rounded-pill" style="background:#e6f7f8;color:var(--teal-800);">Shared Wallet</span>
+        </div>
+        <p class="text-muted small mb-0">
+            Create separate API keys for <strong>SpotPay</strong>, <strong>vjmovie.online</strong>, <strong>costfly.online</strong>, <strong>kontolasports</strong>, and more — all powered by one shared credit balance.
+        </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'sender_domains' %}" class="btn btn-outline-primary btn-sm px-3 py-2">
+            <i class="bi bi-globe2 me-1"></i>Sending Domains ({{ verified_domains|length }} verified)
+        </a>
+        <a href="{% url 'buy_credits' %}" class="btn btn-coral btn-sm px-3 py-2">
+            <i class="bi bi-coin me-1"></i>Top Up ({{ balance.credits }} Credits)
+        </a>
+    </div>
+</div>
+
+<!-- Top KPI Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100" style="border-top:3px solid var(--teal-700);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-semibold">Connected Apps</div>
+                        <h3 class="fw-bold my-1" style="color:var(--teal-900);">{{ app_rows|length }}</h3>
+                        <span class="text-muted small">{{ active_apps_count }} active keys</span>
+                    </div>
+                    <div class="stat-icon" style="background:#e6f7f8;color:var(--teal-700);"><i class="bi bi-grid-1x2-fill"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100" style="border-top:3px solid #10b981;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-semibold">App Messages Sent</div>
+                        <h3 class="fw-bold my-1" style="color:var(--teal-900);">{{ total_app_messages }}</h3>
+                        <span class="text-muted small">Across SMS &amp; Email</span>
+                    </div>
+                    <div class="stat-icon" style="background:#ecfdf5;color:#059669;"><i class="bi bi-send-check-fill"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100" style="border-top:3px solid var(--coral-500);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-semibold">Shared Credits</div>
+                        <h3 class="fw-bold my-1" style="color:var(--teal-900);">{{ balance.credits }}</h3>
+                        <span class="text-muted small">Shared across all apps</span>
+                    </div>
+                    <div class="stat-icon" style="background:var(--coral-soft);color:var(--coral-500);"><i class="bi bi-wallet2"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100" style="border-top:3px solid var(--teal-900);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-semibold">Saved Templates</div>
+                        <h3 class="fw-bold my-1" style="color:var(--teal-900);">{{ templates|length }}</h3>
+                        <span class="text-muted small">SMS &amp; Email reusable</span>
+                    </div>
+                    <div class="stat-icon" style="background:#edf3f5;color:var(--teal-900);"><i class="bi bi-file-earmark-code"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Per-App Performance Charts -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-bar-chart-fill me-2" style="color:var(--teal-700);"></i>Traffic by Connected App (SMS &amp; Email)
+            </div>
+            <div class="card-body">
+                <div style="position:relative;height:230px;">
+                    <canvas id="appTrafficBar"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart-fill me-2" style="color:var(--coral-500);"></i>Credits Used per App
+            </div>
+            <div class="card-body">
+                <div style="position:relative;height:230px;">
+                    <canvas id="appCreditsDonut"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create App + Create Template Forms -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-plus-circle me-2" style="color:var(--coral-500);"></i>Add New Product / App</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_app">
+                    <div class="row g-2">
+                        <div class="col-md-7">
+                            <label class="form-label small fw-semibold">App / Product Name</label>
+                            <input type="text" name="name" class="form-control form-control-sm {% if app_form.name.errors %}is-invalid{% endif %}" value="{{ app_form.name.value|default:'' }}" placeholder="e.g. SpotPay or vjmovie.online" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Default SMS Sender ID</label>
+                            <input type="text" name="default_sender_id" maxlength="11" class="form-control form-control-sm" value="{{ app_form.default_sender_id.value|default:'' }}" placeholder="e.g. SpotPay">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Default From Name</label>
+                            <input type="text" name="default_from_name" class="form-control form-control-sm" value="{{ app_form.default_from_name.value|default:'' }}" placeholder="e.g. SpotPay Alerts">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Default From Email</label>
+                            <input type="email" name="default_from_email" class="form-control form-control-sm" value="{{ app_form.default_from_email.value|default:'' }}" placeholder="e.g. noreply@vjmovie.online">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Daily Credit Cap (0 = unlimited)</label>
+                            <input type="number" name="daily_credit_limit" min="0" class="form-control form-control-sm" value="{{ app_form.daily_credit_limit.value|default:'0' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Low-Credit Alert Threshold</label>
+                            <input type="number" name="low_credit_threshold" min="0" class="form-control form-control-sm" value="{{ app_form.low_credit_threshold.value|default:'0' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Webhook URL (optional)</label>
+                            <input type="url" name="webhook_url" class="form-control form-control-sm" value="{{ app_form.webhook_url.value|default:'' }}" placeholder="https://spotpay.example.com/webhooks/wamz/">
+                            <div class="form-text">Receives signed POST events (<code>sms.completed</code>, <code>email.completed</code>, <code>credits.low</code>) with <code>X-Wamz-Signature</code>.</div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-coral btn-sm px-4 mt-3">
+                        <i class="bi bi-key-fill me-1"></i>Create App &amp; Generate Key
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-file-earmark-plus me-2" style="color:var(--teal-700);"></i>Create Reusable Template</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_template">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Template Name</label>
+                            <input type="text" name="name" class="form-control form-control-sm" value="{{ template_form.name.value|default:'' }}" placeholder="e.g. OTP Verification" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Slug (API ID)</label>
+                            <input type="text" name="slug" class="form-control form-control-sm {% if template_form.slug.errors %}is-invalid{% endif %}" value="{{ template_form.slug.value|default:'' }}" placeholder="otp-verification">
+                            {% for err in template_form.slug.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Channel</label>
+                            <select name="channel" class="form-select form-select-sm">
+                                <option value="sms">SMS</option>
+                                <option value="email">Email</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Scope (App)</label>
+                            {{ template_form.app }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Subject (Email only)</label>
+                            <input type="text" name="subject" class="form-control form-control-sm {% if template_form.subject.errors %}is-invalid{% endif %}" value="{{ template_form.subject.value|default:'' }}" placeholder="Your {% templatetag openvariable %}app{% templatetag closevariable %} code">
+                            {% for err in template_form.subject.errors %}<div class="invalid-feedback">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Body Text (use <code>{% templatetag openvariable %}variable{% templatetag closevariable %}</code>)</label>
+                            <textarea name="body_text" rows="2" class="form-control form-control-sm" placeholder="Hi {% templatetag openvariable %}name{% templatetag closevariable %}, your code is {% templatetag openvariable %}code{% templatetag closevariable %}." required>{{ template_form.body_text.value|default:'' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">HTML Body (optional for Email)</label>
+                            <textarea name="body_html" rows="2" class="form-control form-control-sm" placeholder="<p>Hi {% templatetag openvariable %}name{% templatetag closevariable %}, code: <strong>{% templatetag openvariable %}code{% templatetag closevariable %}</strong></p>">{{ template_form.body_html.value|default:'' }}</textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-teal btn-sm px-4 mt-3">
+                        <i class="bi bi-save me-1"></i>Save Template
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Connected Apps List -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-plug-fill me-2" style="color:var(--teal-700);"></i>Your Connected Products ({{ app_rows|length }})</span>
+        <span class="small text-muted">Header: <code>X-API-Key: &lt;app_key&gt;</code></span>
+    </div>
+    <div class="card-body">
+        {% if app_rows %}
+        <div class="d-flex flex-column gap-3">
+            {% for row in app_rows %}
+            {% with app=row.app %}
+            <div class="border rounded-3 p-3 bg-white">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h5 class="fw-bold mb-0" style="color:var(--teal-900);">{{ app.name }}</h5>
+                            <span class="badge bg-light text-dark border font-monospace">{{ app.slug }}</span>
+                            {% if app.is_active %}
+                                <span class="badge bg-success-subtle text-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">Paused</span>
+                            {% endif %}
+                            {% if app.default_sender_id %}
+                                <span class="badge bg-info-subtle text-info-emphasis">SMS: {{ app.default_sender_id }}</span>
+                            {% endif %}
+                            {% if app.default_from_email %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">From: {{ app.default_from_email }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="small text-muted mt-1">
+                            Sent: <strong>{{ row.sms_sent }}</strong> SMS, <strong>{{ row.email_sent }}</strong> Email &bull;
+                            Total Credits: <strong>{{ row.credits_used }}</strong> &bull;
+                            Today: <strong>{{ row.used_today }}</strong>{% if app.daily_credit_limit %} / {{ app.daily_credit_limit }} daily cap{% else %} (no daily cap){% endif %}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-1 flex-wrap">
+                        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#snippets-{{ app.id }}">
+                            <i class="bi bi-code-slash me-1"></i>Code Snippets
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#edit-{{ app.id }}">
+                            <i class="bi bi-sliders me-1"></i>Settings
+                        </button>
+                        <form method="post" action="{% url 'app_toggle' app.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-{% if app.is_active %}warning{% else %}success{% endif %}">
+                                {% if app.is_active %}Pause{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'app_rotate_key' app.id %}" onsubmit="return confirm('Rotate API key for {{ app.name }}? Existing services using the old key will stop authenticating until updated.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-dark">Rotate Key</button>
+                        </form>
+                        <form method="post" action="{% url 'app_delete' app.id %}" onsubmit="return confirm('Remove app {{ app.name }}? Logs stay preserved.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="row g-2 align-items-center">
+                    <div class="col-lg-7">
+                        <label class="form-label small text-muted mb-1">App API Key (<code>X-API-Key</code>)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control font-monospace bg-light" id="key-{{ app.id }}" value="{{ app.api_key }}" readonly>
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyField('key-{{ app.id }}', this)">Copy Key</button>
+                        </div>
+                    </div>
+                    {% if app.webhook_url %}
+                    <div class="col-lg-5">
+                        <label class="form-label small text-muted mb-1">Webhook Secret (<code>X-Wamz-Signature</code>)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control font-monospace bg-light" id="sec-{{ app.id }}" value="{{ app.webhook_secret }}" readonly>
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyField('sec-{{ app.id }}', this)">Copy Secret</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Edit Settings Collapse -->
+                <div class="collapse mt-3" id="edit-{{ app.id }}">
+                    <form method="post" action="{% url 'app_update' app.id %}" class="border-top pt-3">
+                        {% csrf_token %}
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <label class="form-label small">App Name</label>
+                                <input type="text" name="name" class="form-control form-control-sm" value="{{ app.name }}" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small">Sender ID</label>
+                                <input type="text" name="default_sender_id" maxlength="11" class="form-control form-control-sm" value="{{ app.default_sender_id }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small">From Name</label>
+                                <input type="text" name="default_from_name" class="form-control form-control-sm" value="{{ app.default_from_name }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">From Email</label>
+                                <input type="email" name="default_from_email" class="form-control form-control-sm" value="{{ app.default_from_email }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small">Daily Credit Limit</label>
+                                <input type="number" name="daily_credit_limit" min="0" class="form-control form-control-sm" value="{{ app.daily_credit_limit }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small">Low Credit Alert</label>
+                                <input type="number" name="low_credit_threshold" min="0" class="form-control form-control-sm" value="{{ app.low_credit_threshold }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">Webhook URL</label>
+                                <input type="url" name="webhook_url" class="form-control form-control-sm" value="{{ app.webhook_url }}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm mt-2">Save Settings</button>
+                    </form>
+                </div>
+
+                <!-- Integration Code Snippets -->
+                <div class="collapse mt-3" id="snippets-{{ app.id }}">
+                    <div class="border-top pt-3">
+                        <ul class="nav nav-pills nav-fill mb-2 small" role="tablist">
+                            <li class="nav-item"><button class="nav-link active py-1" data-bs-toggle="pill" data-bs-target="#py-{{ app.id }}" type="button">Python / Django</button></li>
+                            <li class="nav-item"><button class="nav-link py-1" data-bs-toggle="pill" data-bs-target="#js-{{ app.id }}" type="button">Node.js / Express</button></li>
+                            <li class="nav-item"><button class="nav-link py-1" data-bs-toggle="pill" data-bs-target="#php-{{ app.id }}" type="button">PHP / Laravel</button></li>
+                        </ul>
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="py-{{ app.id }}">
+<pre class="bg-dark text-light p-3 rounded small mb-0">import requests
+
+API_KEY = "{{ app.api_key }}"
+HEADERS = {"X-API-Key": API_KEY, "Content-Type": "application/json"}
+
+# Send SMS (uses app default sender_id automatically if omitted)
+requests.post("https://wamz.site/api/v1/sms/send/", headers=HEADERS, json={
+    "to": ["+256700000000"],
+    "message": "Your {{ app.name }} verification code is 4829",
+}, timeout=15)
+
+# Send Email (uses verified domain &amp; DKIM automatically)
+requests.post("https://wamz.site/api/v1/email/send/", headers=HEADERS, json={
+    "to": ["customer@example.com"],
+    "subject": "{{ app.name }} Receipt",
+    "body_text": "Thank you for using {{ app.name }}.",
+    "from_email": "{{ app.default_from_email|default:'noreply@yourdomain.com' }}",
+}, timeout=15)</pre>
+                            </div>
+                            <div class="tab-pane fade" id="js-{{ app.id }}">
+<pre class="bg-dark text-light p-3 rounded small mb-0">const headers = {
+  "X-API-Key": "{{ app.api_key }}",
+  "Content-Type": "application/json",
+};
+
+await fetch("https://wamz.site/api/v1/sms/send/", {
+  method: "POST",
+  headers,
+  body: JSON.stringify({
+    to: ["+256700000000"],
+    message: "Hello from {{ app.name }}!",
+  }),
+});
+
+await fetch("https://wamz.site/api/v1/email/send/", {
+  method: "POST",
+  headers,
+  body: JSON.stringify({
+    to: ["customer@example.com"],
+    subject: "Welcome to {{ app.name }}",
+    body_text: "Your account is active.",
+    from_email: "{{ app.default_from_email|default:'noreply@yourdomain.com' }}",
+  }),
+});</pre>
+                            </div>
+                            <div class="tab-pane fade" id="php-{{ app.id }}">
+<pre class="bg-dark text-light p-3 rounded small mb-0">$payload = json_encode([
+    "to" =&gt; ["+256700000000"],
+    "message" =&gt; "Hello from {{ app.name }}!",
+]);
+$ch = curl_init("https://wamz.site/api/v1/sms/send/");
+curl_setopt_array($ch, [
+    CURLOPT_POST =&gt; true,
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_HTTPHEADER =&gt; [
+        "X-API-Key: {{ app.api_key }}",
+        "Content-Type: application/json",
+    ],
+    CURLOPT_POSTFIELDS =&gt; $payload,
+]);
+$response = curl_exec($ch);</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            No product apps created yet. Add <strong>SpotPay</strong>, <strong>vjmovie.online</strong>, <strong>costfly.online</strong>, or <strong>kontolasports</strong> using the form above.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Reusable Templates Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-earmark-text me-2" style="color:var(--coral-500);"></i>Reusable Templates ({{ templates|length }})</span>
+        <span class="small text-muted">Pass <code>{"template": "slug", "variables": {...}}</code> in API sends</span>
+    </div>
+    <div class="card-body p-0">
+        {% if templates %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name / Slug</th>
+                        <th>Channel</th>
+                        <th>App Scope</th>
+                        <th>Preview</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tpl in templates %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ tpl.name }}</div>
+                            <code class="small">{{ tpl.slug }}</code>
+                        </td>
+                        <td><span class="badge bg-{% if tpl.channel == 'sms' %}info{% else %}warning{% endif %}-subtle text-dark text-uppercase">{{ tpl.channel }}</span></td>
+                        <td>{% if tpl.app %}{{ tpl.app.name }}{% else %}<span class="text-muted">All Apps</span>{% endif %}</td>
+                        <td class="text-muted">
+                            {% if tpl.subject %}<strong>{{ tpl.subject }}</strong> &mdash; {% endif %}{{ tpl.body_text|truncatechars:85 }}
+                        </td>
+                        <td class="text-end">
+                            <form method="post" action="{% url 'template_delete' tpl.id %}" class="d-inline" onsubmit="return confirm('Delete template {{ tpl.slug }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted small">
+            No templates yet. Create templates like <code>otp-verification</code> or <code>payment-receipt</code> above so your apps only send variable data.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+function copyField(inputId, btn) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    navigator.clipboard.writeText(el.value).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+    });
+}
+
+(function () {
+    const data = JSON.parse('{{ app_charts_json|escapejs }}');
+    const barEl = document.getElementById('appTrafficBar');
+    if (barEl && window.Chart) {
+        new Chart(barEl, {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [
+                    { label: 'SMS Sent', data: data.sms_sent, backgroundColor: '#0e7c86', borderRadius: 6 },
+                    { label: 'Emails Sent', data: data.email_sent, backgroundColor: '#ff5c1b', borderRadius: 6 },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            },
+        });
+    }
+    const donutEl = document.getElementById('appCreditsDonut');
+    if (donutEl && window.Chart) {
+        new Chart(donutEl, {
+            type: 'doughnut',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    data: data.credits_used,
+                    backgroundColor: ['#0e7c86', '#ff5c1b', '#10b981', '#2563eb', '#f59e0b', '#8b5cf6'],
+                    borderWidth: 0,
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: { legend: { position: 'bottom' } },
+            },
+        });
+    }
+})();
+</script>
+{% endblock %}

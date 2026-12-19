@@ -207,6 +207,7 @@
             </ul>
             <div class="section-label">Account</div>
             <ul class="nav flex-column gap-1 mb-2">
+                <li><a href="{% url 'apps_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'apps_dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2 me-2"></i>Apps &amp; Keys</a></li>
                 <li><a href="{% url 'buy_credits' %}" class="nav-link {% if request.resolver_match.url_name == 'buy_credits' %}active{% endif %}"><i class="bi bi-credit-card me-2"></i>Buy Credits</a></li>
                 <li><a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i class="bi bi-person me-2"></i>Profile &amp; API</a></li>
                 <li><a href="{% url 'landing' %}" class="nav-link"><i class="bi bi-globe me-2"></i>Public Site</a></li>

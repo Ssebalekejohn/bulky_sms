@@ -2,9 +2,11 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
+from accounts.models import ProductApp, MessageTemplate
 from billing.models import CreditBalance
-from sms.models import Contact, SMSLog
-from email_app.models import EmailContact, SenderDomain
+from sms.models import Contact, SMSLog, SMSCampaign
+from sms.tasks import send_campaign_task
+from email_app.models import EmailContact, SenderDomain, EmailCampaign
 
 User = get_user_model()
 
@@ -63,3 +65,90 @@ class APITests(TestCase):
         dresp = self.client.delete(f'/api/v1/email/domains/{dom_id}/')
         self.assertEqual(dresp.status_code, 204)
         self.assertFalse(SenderDomain.objects.filter(pk=dom_id).exists())
+
+    @override_settings(SMS_PROVIDER='mock')
+    def test_product_app_key_defaults_pause_and_daily_limit(self):
+        app = ProductApp.objects.create(
+            user=self.user,
+            name='SpotPay',
+            default_sender_id='SpotPay',
+            default_from_name='SpotPay Alerts',
+            default_from_email='noreply@spotpay.ug',
+            daily_credit_limit=2,
+        )
+        client = APIClient()
+        client.credentials(HTTP_X_API_KEY=app.api_key)
+
+        with patch('sms.tasks.send_campaign_task.delay'), self.captureOnCommitCallbacks(execute=True):
+            resp = client.post('/api/v1/sms/send/', {
+                'to': ['+256700000011'],
+                'message': 'OTP 1234',
+            }, format='json')
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(resp.data['app'], 'spotpay')
+        camp = SMSCampaign.objects.get(pk=resp.data['campaign_id'])
+        self.assertEqual(camp.app_id, app.id)
+        self.assertEqual(camp.sender_id, 'SpotPay')
+
+        with patch('email_app.tasks.send_email_campaign_task.delay'), self.captureOnCommitCallbacks(execute=True):
+            eresp = client.post('/api/v1/email/send/', {
+                'to': ['user@spotpay.ug'],
+                'subject': 'Receipt',
+                'body_text': 'Paid 5000 UGX',
+            }, format='json')
+        self.assertEqual(eresp.status_code, 201)
+        ecamp = EmailCampaign.objects.get(pk=eresp.data['campaign_id'])
+        self.assertEqual(ecamp.app_id, app.id)
+        self.assertEqual(ecamp.from_email, 'noreply@spotpay.ug')
+        self.assertEqual(ecamp.from_name, 'SpotPay Alerts')
+
+        # Daily limit reached once 2 credits were already logged today
+        SMSLog.objects.create(user=self.user, app=app, phone='+256700000011', message='hi', credits_used=2, source='api')
+        blocked = client.post('/api/v1/sms/send/', {'to': ['+256700000012'], 'message': 'Blocked'}, format='json')
+        self.assertEqual(blocked.status_code, 429)
+
+        # Pausing app blocks requests
+        app.is_active = False
+        app.save(update_fields=['is_active'])
+        paused = client.post('/api/v1/sms/send/', {'to': ['+256700000012'], 'message': 'Paused'}, format='json')
+        self.assertIn(paused.status_code, (401, 403))
+
+    @override_settings(SMS_PROVIDER='mock')
+    def test_template_rendering_and_signed_webhook_on_completion(self):
+        app = ProductApp.objects.create(
+            user=self.user,
+            name='vjmovie.online',
+            default_sender_id='VJMovie',
+            webhook_url='https://vjmovie.online/hooks/wamz/',
+            low_credit_threshold=9,
+        )
+        MessageTemplate.objects.create(
+            user=self.user,
+            app=app,
+            name='OTP',
+            slug='otp-code',
+            channel='sms',
+            body_text='Code {{code}} expires in {{mins}} mins.',
+        )
+        client = APIClient()
+        client.credentials(HTTP_X_API_KEY=app.api_key)
+
+        with patch('sms.tasks.send_campaign_task.delay'):
+            resp = client.post('/api/v1/sms/send/', {
+                'to': ['+256700000022'],
+                'template': 'otp-code',
+                'variables': {'code': '4829', 'mins': '5'},
+            }, format='json')
+        self.assertEqual(resp.status_code, 201)
+        camp = SMSCampaign.objects.get(pk=resp.data['campaign_id'])
+        self.assertEqual(camp.message, 'Code 4829 expires in 5 mins.')
+
+        with patch('accounts.webhooks.dispatch_webhook_event.delay') as mock_hook:
+            send_campaign_task(camp.id)
+        log = SMSLog.objects.get(user=self.user, phone='+256700000022')
+        self.assertEqual(log.app_id, app.id)
+        events = [call.args[1] for call in mock_hook.call_args_list]
+        self.assertIn('sms.completed', events)
+        self.assertIn('credits.low', events)
+        sig = app.sign_payload(b'{"hello":"world"}')
+        self.assertTrue(sig.startswith('sha256='))

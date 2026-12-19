@@ -5,19 +5,50 @@ from rest_framework.permissions import IsAuthenticated
 from django.db import transaction
 from django.utils import timezone
 from .authentication import APIKeyAuthentication
-from .serializers import (
-    SendSMSSerializer, SMSCampaignSerializer, ContactSerializer,
-    SMSLogSerializer, CreditBalanceSerializer, TransactionSerializer,
-    SendEmailSerializer, EmailCampaignSerializer, EmailContactSerializer, EmailLogSerializer,
-    SenderDomainSerializer,
-)
+from accounts.models import ProductApp, MessageTemplate
 from sms.models import SMSCampaign, SMSRecipient, Contact, SMSLog
 from email_app.domains import generate_dkim_keypair, verify_domain_dns
 from email_app.models import EmailCampaign, EmailRecipient, EmailContact, EmailLog, SenderDomain
 from billing.models import CreditBalance, Transaction, SMSPricingSettings
+from .serializers import (
+    SendSMSSerializer, SMSCampaignSerializer, ContactSerializer,
+    SMSLogSerializer, CreditBalanceSerializer, TransactionSerializer,
+    SendEmailSerializer, EmailCampaignSerializer, EmailContactSerializer, EmailLogSerializer,
+    SenderDomainSerializer, MessageTemplateSerializer, ProductAppSummarySerializer,
+)
 
 
 API_AUTH = [APIKeyAuthentication]
+
+
+def _get_auth_app(request):
+    return request.auth if isinstance(request.auth, ProductApp) else None
+
+
+def _resolve_template(user, app, channel, slug):
+    qs = MessageTemplate.objects.filter(user=user, channel=channel, slug=slug)
+    if app is not None:
+        match = qs.filter(app=app).first()
+        if match:
+            return match
+    return qs.filter(app__isnull=True).first() or qs.first()
+
+
+def _check_app_daily_limit(app, required_credits):
+    if app is None or app.daily_credit_limit <= 0:
+        return None
+    used_today = app.credits_used_today()
+    if used_today + required_credits > app.daily_credit_limit:
+        return Response(
+            {
+                'error': (
+                    f'Daily credit limit reached for app "{app.name}" '
+                    f'({used_today}/{app.daily_credit_limit} used today, need {required_credits}).'
+                )
+            },
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    return None
 
 
 class SendSMSView(APIView):
@@ -29,14 +60,29 @@ class SendSMSView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+        app = _get_auth_app(request)
         data = serializer.validated_data
         phones = data['to']
-        message = data['message']
-        sender_id = data.get('sender_id') or request.user.sender_id
+        message = (data.get('message') or '').strip()
+        tpl_slug = (data.get('template') or '').strip()
+        if tpl_slug:
+            tpl = _resolve_template(request.user, app, 'sms', tpl_slug)
+            if not tpl:
+                return Response({'error': f'SMS template "{tpl_slug}" not found.'}, status=status.HTTP_404_NOT_FOUND)
+            rendered = tpl.render(data.get('variables') or {})
+            message = message or rendered['body_text']
+        if not message:
+            return Response({'error': 'SMS message body cannot be empty.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        sender_id = (data.get('sender_id') or '').strip() or (app.default_sender_id if app else '') or request.user.sender_id
         scheduled_at = data.get('scheduled_at')
 
         sms_parts = SMSPricingSettings.calculate_sms_parts(message)
         required_credits = len(phones) * sms_parts
+
+        limit_resp = _check_app_daily_limit(app, required_credits)
+        if limit_resp is not None:
+            return limit_resp
 
         balance, _ = CreditBalance.objects.get_or_create(user=request.user)
         if balance.credits < required_credits:
@@ -46,9 +92,11 @@ class SendSMSView(APIView):
             )
 
         with transaction.atomic():
+            campaign_prefix = f'[{app.name}] ' if app else ''
             campaign = SMSCampaign.objects.create(
                 user=request.user,
-                name=f'API Send {timezone.now().strftime("%Y-%m-%d %H:%M")}',
+                app=app,
+                name=f'{campaign_prefix}API Send {timezone.now().strftime("%Y-%m-%d %H:%M")}'[:100],
                 message=message,
                 sender_id=sender_id,
                 total_recipients=len(phones),
@@ -62,12 +110,15 @@ class SendSMSView(APIView):
                 from sms.tasks import send_campaign_task
                 transaction.on_commit(lambda cid=campaign.id: send_campaign_task.delay(cid))
 
-        return Response({
+        payload = {
             'campaign_id': campaign.id,
             'status': campaign.status,
             'recipients': len(phones),
             'estimated_credits': required_credits,
-        }, status=status.HTTP_201_CREATED)
+        }
+        if app:
+            payload['app'] = app.slug
+        return Response(payload, status=status.HTTP_201_CREATED)
 
 
 class CampaignListView(generics.ListAPIView):
@@ -147,9 +198,32 @@ class SendEmailView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+        app = _get_auth_app(request)
         data = serializer.validated_data
         emails = data['to']
         scheduled_at = data.get('scheduled_at')
+
+        subject = (data.get('subject') or '').strip()
+        body_text = (data.get('body_text') or '').strip()
+        body_html = (data.get('body_html') or '').strip()
+        tpl_slug = (data.get('template') or '').strip()
+        if tpl_slug:
+            tpl = _resolve_template(request.user, app, 'email', tpl_slug)
+            if not tpl:
+                return Response({'error': f'Email template "{tpl_slug}" not found.'}, status=status.HTTP_404_NOT_FOUND)
+            rendered = tpl.render(data.get('variables') or {})
+            subject = subject or rendered['subject']
+            body_text = body_text or rendered['body_text']
+            body_html = body_html or rendered['body_html']
+        if not subject or not body_text:
+            return Response({'error': 'Email subject and body_text cannot be empty.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        from_name = (data.get('from_name') or '').strip() or (app.default_from_name if app else '')
+        from_email = (data.get('from_email') or '').strip() or (app.default_from_email if app else '')
+
+        limit_resp = _check_app_daily_limit(app, len(emails))
+        if limit_resp is not None:
+            return limit_resp
 
         balance, _ = CreditBalance.objects.get_or_create(user=request.user)
         if balance.credits < len(emails):
@@ -159,14 +233,16 @@ class SendEmailView(APIView):
             )
 
         with transaction.atomic():
+            campaign_prefix = f'[{app.name}] ' if app else ''
             campaign = EmailCampaign.objects.create(
                 user=request.user,
-                name=f'API Email {timezone.now().strftime("%Y-%m-%d %H:%M")}',
-                subject=data['subject'],
-                body_text=data['body_text'],
-                body_html=data.get('body_html', ''),
-                from_name=data.get('from_name', ''),
-                from_email=data.get('from_email', ''),
+                app=app,
+                name=f'{campaign_prefix}API Email {timezone.now().strftime("%Y-%m-%d %H:%M")}'[:100],
+                subject=subject,
+                body_text=body_text,
+                body_html=body_html,
+                from_name=from_name,
+                from_email=from_email,
                 reply_to=data.get('reply_to', ''),
                 total_recipients=len(emails),
                 scheduled_at=scheduled_at,
@@ -179,12 +255,15 @@ class SendEmailView(APIView):
                 from email_app.tasks import send_email_campaign_task
                 transaction.on_commit(lambda cid=campaign.id: send_email_campaign_task.delay(cid))
 
-        return Response({
+        payload = {
             'campaign_id': campaign.id,
             'status': campaign.status,
             'recipients': len(emails),
             'estimated_credits': len(emails),
-        }, status=status.HTTP_201_CREATED)
+        }
+        if app:
+            payload['app'] = app.slug
+        return Response(payload, status=status.HTTP_201_CREATED)
 
 
 class EmailCampaignListView(generics.ListAPIView):
@@ -281,3 +360,21 @@ class VerifySenderDomainView(APIView):
         payload = SenderDomainSerializer(domain_obj).data
         payload['errors'] = details['errors']
         return Response(payload, status=status.HTTP_200_OK if ok else status.HTTP_200_OK)
+
+
+class AppStatsView(generics.ListAPIView):
+    authentication_classes = API_AUTH
+    permission_classes = [IsAuthenticated]
+    serializer_class = ProductAppSummarySerializer
+
+    def get_queryset(self):
+        return ProductApp.objects.filter(user=self.request.user)
+
+
+class MessageTemplateListView(generics.ListAPIView):
+    authentication_classes = API_AUTH
+    permission_classes = [IsAuthenticated]
+    serializer_class = MessageTemplateSerializer
+
+    def get_queryset(self):
+        return MessageTemplate.objects.filter(user=self.request.user)
