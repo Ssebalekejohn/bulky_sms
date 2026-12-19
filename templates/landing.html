@@ -6,9 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BulkSMS &amp; Email Platform — Reliable Business Messaging</title>
     <script>
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.documentElement.classList.add('js-anim');
-        }
+        document.documentElement.classList.add('js-anim');
     </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
@@ -242,15 +240,26 @@
         .fan-tag-left {
             left: 22%;
             background: #2563eb;
-            transform: rotate(-7deg);
+            --tag-rot: -7deg;
+            transform: rotate(var(--tag-rot));
         }
         .fan-tag-left::after { color: #2563eb; }
         .fan-tag-right {
             right: 17%;
             background: #3b9f75;
-            transform: rotate(7deg);
+            --tag-rot: 7deg;
+            transform: rotate(var(--tag-rot));
         }
         .fan-tag-right::after { color: #3b9f75; left: auto; right: 20px; }
+        .js-anim .fan-tag {
+            opacity: 0;
+            transform: translateY(-48px) rotate(var(--tag-rot)) scale(0.82);
+        }
+        .js-anim .fan-tag.is-dropped {
+            opacity: 1;
+            transform: translateY(0) rotate(var(--tag-rot)) scale(1);
+            transition: opacity 0.45s ease, transform 0.62s cubic-bezier(0.18, 1.28, 0.32, 1);
+        }
 
         .fan-deck {
             display: flex;
@@ -259,6 +268,8 @@
             padding: 1rem 0 0.75rem;
         }
         .fan-card {
+            --fan-rot: 0deg;
+            --fan-y: 0px;
             width: 158px;
             height: 188px;
             flex: 0 0 auto;
@@ -273,21 +284,36 @@
             margin-left: -24px;
             box-shadow: 0 22px 44px rgba(2, 16, 27, 0.42);
             border: 2px solid rgba(255, 255, 255, 0.32);
+            transform: rotate(var(--fan-rot)) translateY(var(--fan-y));
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
             cursor: default;
         }
         .fan-card:first-child { margin-left: 0; }
-        .fc-1 { transform: rotate(-10deg) translateY(18px); z-index: 1; background: linear-gradient(155deg, #be123c 0%, #fb7185 100%); color: #fff; }
-        .fc-2 { transform: rotate(-6deg) translateY(7px); z-index: 2; background: linear-gradient(155deg, #f8fafc 0%, #dbeafe 100%); color: #0f172a; }
-        .fc-3 { transform: rotate(-2.5deg) translateY(1px); z-index: 3; background: linear-gradient(155deg, #facc15 0%, #f59e0b 100%); color: #1c1917; }
-        .fc-4 { transform: rotate(0deg) translateY(-4px); z-index: 5; background: linear-gradient(160deg, #ffe4d6 0%, #fecdd3 100%); color: #111827; width: 168px; height: 198px; padding-bottom: 0; }
-        .fc-5 { transform: rotate(2.5deg) translateY(2px); z-index: 4; background: linear-gradient(155deg, #18181b 0%, #27272a 100%); color: #fff; }
-        .fc-6 { transform: rotate(6deg) translateY(8px); z-index: 3; background: linear-gradient(155deg, #0ea5e9 0%, #2563eb 100%); color: #fff; }
-        .fc-7 { transform: rotate(10deg) translateY(18px); z-index: 2; background: linear-gradient(155deg, #10b981 0%, #047857 100%); color: #fff; }
-        .fan-card:hover {
+        .fc-1 { --fan-rot: -10deg; --fan-y: 18px; z-index: 1; background: linear-gradient(155deg, #be123c 0%, #fb7185 100%); color: #fff; }
+        .fc-2 { --fan-rot: -6deg; --fan-y: 7px; z-index: 2; background: linear-gradient(155deg, #f8fafc 0%, #dbeafe 100%); color: #0f172a; }
+        .fc-3 { --fan-rot: -2.5deg; --fan-y: 1px; z-index: 3; background: linear-gradient(155deg, #facc15 0%, #f59e0b 100%); color: #1c1917; }
+        .fc-4 { --fan-rot: 0deg; --fan-y: -4px; z-index: 5; background: linear-gradient(160deg, #ffe4d6 0%, #fecdd3 100%); color: #111827; width: 168px; height: 198px; padding-bottom: 0; }
+        .fc-5 { --fan-rot: 2.5deg; --fan-y: 2px; z-index: 4; background: linear-gradient(155deg, #18181b 0%, #27272a 100%); color: #fff; }
+        .fc-6 { --fan-rot: 6deg; --fan-y: 8px; z-index: 3; background: linear-gradient(155deg, #0ea5e9 0%, #2563eb 100%); color: #fff; }
+        .fc-7 { --fan-rot: 10deg; --fan-y: 18px; z-index: 2; background: linear-gradient(155deg, #10b981 0%, #047857 100%); color: #fff; }
+        .js-anim .fan-card {
+            opacity: 0;
+            transform: translateY(-160px) rotate(calc(var(--fan-rot) * 1.9)) scale(0.86);
+        }
+        .js-anim .fan-card.is-dropped {
+            opacity: 1;
+            transform: rotate(var(--fan-rot)) translateY(var(--fan-y));
+            transition:
+                opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.78s cubic-bezier(0.18, 1.24, 0.32, 1),
+                box-shadow 0.25s ease;
+        }
+        .fan-card:hover,
+        .js-anim .fan-card.is-dropped:hover {
             transform: rotate(0deg) translateY(-14px) scale(1.07);
             z-index: 30;
-            box-shadow: 0 26px 52px rgba(15, 23, 42, 0.26);
+            box-shadow: 0 26px 52px rgba(15, 23, 42, 0.28);
+            transition-delay: 0ms !important;
         }
         .fan-card-chip {
             display: inline-flex;
@@ -906,15 +932,6 @@
             transform: none;
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            .js-anim [data-reveal] {
-                opacity: 1 !important;
-                transform: none !important;
-                transition: none !important;
-            }
-            .js-anim .pricing-tag-card { animation: none !important; }
-        }
-
         @media (max-width: 991.98px) {
             .hero { padding: 2.75rem 0 3.25rem; }
             .fan-card { width: 118px; height: 148px; padding: 0.75rem 0.65rem; margin-left: -22px; }
@@ -969,16 +986,17 @@
                 border-radius: 15px;
                 margin-left: -24px;
             }
-            .fc-2 { margin-left: 0; transform: rotate(-10deg) translateY(12px); }
-            .fc-3 { transform: rotate(-5deg) translateY(4px); }
+            .fc-2 { margin-left: 0; --fan-rot: -10deg; --fan-y: 12px; }
+            .fc-3 { --fan-rot: -5deg; --fan-y: 4px; }
             .fc-4 {
                 width: 94px;
                 height: 124px;
                 padding: 0.55rem 0.45rem 0;
-                transform: rotate(0deg) translateY(-4px);
+                --fan-rot: 0deg;
+                --fan-y: -4px;
             }
-            .fc-5 { transform: rotate(5deg) translateY(4px); }
-            .fc-6 { transform: rotate(10deg) translateY(12px); }
+            .fc-5 { --fan-rot: 5deg; --fan-y: 4px; }
+            .fc-6 { --fan-rot: 10deg; --fan-y: 12px; }
             .hero-phone-img { max-width: 78px; margin-top: 0.2rem; }
             .fan-card-chip { font-size: 0.5rem; padding: 0.14rem 0.36rem; gap: 0.18rem; }
             .fan-card h6 { font-size: 0.68rem; margin-bottom: 0.12rem; }
@@ -1633,15 +1651,13 @@
     }
 
     (function initAnimations() {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced) return;
+        document.documentElement.classList.add('js-anim');
 
-        // Tag hero elements for staggered page-load entrance
+        // Tag hero text/CTA elements for staggered page-load entrance
         const heroSequence = [
             { sel: '.hero-title', type: 'up', delay: 40 },
-            { sel: '.fan-stage', type: 'scale', delay: 140 },
-            { sel: '.hero-subtitle', type: 'up', delay: 240 },
-            { sel: '.hero-cta', type: 'up', delay: 320 },
+            { sel: '.hero-subtitle', type: 'up', delay: 380 },
+            { sel: '.hero-cta', type: 'up', delay: 470 },
         ];
 
         heroSequence.forEach(({ sel, type, delay }) => {
@@ -1669,17 +1685,28 @@
             });
         });
 
-        // Trigger hero load entrance smoothly on first painted frame
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                heroSequence.forEach(({ sel }) => {
-                    const el = document.querySelector(sel);
-                    if (el) el.classList.add('is-visible');
-                });
-            });
-        });
+        // Trigger hero headline/CTA reveal & cascading falling fan cards on first painted frame
+        const fanCards = Array.from(document.querySelectorAll('.fan-deck .fan-card'));
+        const fanTags = Array.from(document.querySelectorAll('.fan-stage .fan-tag'));
 
-        // IntersectionObserver for scroll reveals
+        setTimeout(() => {
+            heroSequence.forEach(({ sel }) => {
+                const el = document.querySelector(sel);
+                if (el) el.classList.add('is-visible');
+            });
+            fanCards.forEach((card, idx) => {
+                const delay = 110 + idx * 75;
+                card.style.transitionDelay = `${delay}ms`;
+                card.classList.add('is-dropped');
+            });
+            fanTags.forEach((tag, idx) => {
+                tag.style.transitionDelay = `${560 + idx * 90}ms`;
+                tag.classList.add('is-dropped');
+            });
+        }, 60);
+
+        // Reveal helper + IntersectionObserver + scroll fallback so animations always trigger on desktop & mobile
+        const revealEls = Array.from(document.querySelectorAll('[data-reveal]')).filter(el => !el.closest('.hero'));
         const observer = new IntersectionObserver((entries, obs) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -1687,13 +1714,23 @@
                     obs.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        }, { threshold: 0.06, rootMargin: '0px 0px -15px 0px' });
 
-        document.querySelectorAll('[data-reveal]').forEach(el => {
-            if (!el.closest('.hero')) {
-                observer.observe(el);
-            }
-        });
+        revealEls.forEach(el => observer.observe(el));
+
+        function revealVisibleOnScroll() {
+            const vh = window.innerHeight || document.documentElement.clientHeight;
+            revealEls.forEach(el => {
+                if (el.classList.contains('is-visible')) return;
+                const rect = el.getBoundingClientRect();
+                if (rect.top <= vh - 15 && rect.bottom >= 0) {
+                    el.classList.add('is-visible');
+                    observer.unobserve(el);
+                }
+            });
+        }
+        window.addEventListener('scroll', revealVisibleOnScroll, { passive: true });
+        revealVisibleOnScroll();
 
         // Count-up animation on stats strip when visible/scrolled into view
         const statsStrip = document.querySelector('.stats-strip');
