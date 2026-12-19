@@ -140,68 +140,66 @@
             transform: translateY(-1px);
         }
 
-        /* Hero */
+        /* Hero (Airy Light Minimal + Curved Fanned Cards) */
         .hero {
             background:
-                radial-gradient(circle at 18% 20%, rgba(45, 212, 191, 0.22) 0%, transparent 45%),
-                radial-gradient(circle at 86% 78%, rgba(255, 92, 27, 0.20) 0%, transparent 44%),
-                linear-gradient(135deg, #02161b 0%, #053942 52%, #0c6d77 100%);
+                radial-gradient(circle at 50% 18%, rgba(14, 124, 134, 0.08) 0%, transparent 55%),
+                radial-gradient(circle at 20% 70%, rgba(255, 92, 27, 0.06) 0%, transparent 45%),
+                linear-gradient(180deg, #f3f6f8 0%, #ffffff 100%);
             position: relative;
             overflow: hidden;
-            padding: 3.5rem 0 4rem;
-        }
-        .hero::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-            background-size: 26px 26px;
-            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 90%);
-            -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 90%);
-            pointer-events: none;
-        }
-        .channel-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.55rem;
-            background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-            color: #fff;
-            padding: 0.42rem 1rem;
-            border-radius: 999px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            margin-bottom: 1.2rem;
-        }
-        .channel-pill .live-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #34d399;
-            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.24);
+            padding: 3.75rem 0 4.25rem;
+            text-align: center;
         }
         .hero-title {
-            font-size: clamp(2.1rem, 3.6vw, 3.25rem);
+            font-size: clamp(2.15rem, 4.3vw, 3.65rem);
             font-weight: 800;
-            color: #fff;
-            line-height: 1.13;
-            letter-spacing: -0.025em;
-        }
-        .hero-accent {
-            background: linear-gradient(90deg, #ff9f43 0%, #ff5c1b 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            color: #111827;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            max-width: 720px;
+            margin: 0 auto 2.5rem;
         }
         .hero-subtitle {
-            color: rgba(255, 255, 255, 0.84);
-            font-size: 1.08rem;
-            line-height: 1.65;
-            max-width: 520px;
+            color: #4b5563;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            max-width: 500px;
+            margin: 2.25rem auto 1.6rem;
+        }
+        .btn-dark-pill {
+            background: #14171a;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.94rem;
+            padding: 0.72rem 1.65rem;
+            box-shadow: 0 10px 24px rgba(17, 24, 39, 0.16);
+            transition: transform 0.16s ease, background 0.16s ease;
+        }
+        .btn-dark-pill:hover {
+            background: var(--orange-500);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .btn-soft-pill {
+            background: #f1f4f6;
+            color: #1f2937;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.94rem;
+            padding: 0.72rem 1.55rem;
+            transition: transform 0.16s ease, background 0.16s ease;
+        }
+        .btn-soft-pill:hover {
+            background: #e2e8f0;
+            color: #111827;
+            transform: translateY(-2px);
         }
         .btn-hero-outline {
-            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
             color: #fff;
             border-radius: 999px;
             font-weight: 600;
@@ -213,130 +211,120 @@
             color: #fff;
             border-color: #fff;
         }
-        .hero-trust {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.7rem 1.2rem;
-            margin-top: 1.6rem;
-            color: rgba(255, 255, 255, 0.82);
-            font-size: 0.88rem;
-            font-weight: 500;
-        }
-        .hero-trust i { color: #ff9f43; margin-right: 0.35rem; }
 
-        /* Modern Hero Glass Hub Stage */
-        .hero-hub-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            border-radius: 24px;
-            padding: 1.15rem;
-            box-shadow: 0 28px 64px rgba(2, 14, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        /* Curved Fanned Hero Deck */
+        .fan-stage {
+            position: relative;
+            max-width: 1020px;
+            margin: 0 auto;
+            padding-top: 2.2rem;
         }
-        .hero-hub-bar {
+        .fan-tag {
+            position: absolute;
+            top: -4px;
+            z-index: 20;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.36rem 0.9rem;
+            border-radius: 999px;
+            box-shadow: 0 10px 22px rgba(2, 16, 32, 0.16);
+            pointer-events: none;
+        }
+        .fan-tag::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 20px;
+            border-width: 7px 6px 0;
+            border-style: solid;
+            border-color: currentColor transparent transparent;
+        }
+        .fan-tag-left {
+            left: 22%;
+            background: #2563eb;
+            transform: rotate(-7deg);
+        }
+        .fan-tag-left::after { color: #2563eb; }
+        .fan-tag-right {
+            right: 17%;
+            background: #3b9f75;
+            transform: rotate(7deg);
+        }
+        .fan-tag-right::after { color: #3b9f75; left: auto; right: 20px; }
+
+        .fan-deck {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            padding: 0.35rem 0.45rem 0.85rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-            margin-bottom: 1rem;
+            justify-content: center;
+            padding: 1rem 0 0.75rem;
         }
-        .hero-hub-title {
-            color: rgba(255, 255, 255, 0.92);
-            font-weight: 700;
-            font-size: 0.84rem;
+        .fan-card {
+            width: 158px;
+            height: 188px;
+            flex: 0 0 auto;
+            border-radius: 20px;
+            padding: 1rem 0.85rem;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            margin-left: -24px;
+            box-shadow: 0 18px 38px rgba(15, 23, 42, 0.18);
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+            cursor: default;
+        }
+        .fan-card:first-child { margin-left: 0; }
+        .fc-1 { transform: rotate(-10deg) translateY(18px); z-index: 1; background: linear-gradient(155deg, #be123c 0%, #fb7185 100%); color: #fff; }
+        .fc-2 { transform: rotate(-6deg) translateY(7px); z-index: 2; background: linear-gradient(155deg, #f8fafc 0%, #dbeafe 100%); color: #0f172a; }
+        .fc-3 { transform: rotate(-2.5deg) translateY(1px); z-index: 3; background: linear-gradient(155deg, #facc15 0%, #f59e0b 100%); color: #1c1917; }
+        .fc-4 { transform: rotate(0deg) translateY(-4px); z-index: 5; background: linear-gradient(160deg, #ffe4d6 0%, #fecdd3 100%); color: #111827; width: 168px; height: 198px; padding-bottom: 0; }
+        .fc-5 { transform: rotate(2.5deg) translateY(2px); z-index: 4; background: linear-gradient(155deg, #18181b 0%, #27272a 100%); color: #fff; }
+        .fc-6 { transform: rotate(6deg) translateY(8px); z-index: 3; background: linear-gradient(155deg, #0ea5e9 0%, #2563eb 100%); color: #fff; }
+        .fc-7 { transform: rotate(10deg) translateY(18px); z-index: 2; background: linear-gradient(155deg, #10b981 0%, #047857 100%); color: #fff; }
+        .fan-card:hover {
+            transform: rotate(0deg) translateY(-14px) scale(1.07);
+            z-index: 30;
+            box-shadow: 0 26px 52px rgba(15, 23, 42, 0.26);
+        }
+        .fan-card-chip {
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
-        }
-        .hero-hub-status {
-            background: rgba(16, 185, 129, 0.18);
-            color: #6ee7b7;
-            border: 1px solid rgba(110, 231, 183, 0.3);
+            gap: 0.3rem;
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.22rem 0.55rem;
             border-radius: 999px;
-            padding: 0.22rem 0.65rem;
-            font-size: 0.73rem;
-            font-weight: 700;
+            background: rgba(255, 255, 255, 0.22);
+            align-self: flex-start;
         }
-        .hero-hub-grid {
-            display: grid;
-            grid-template-columns: 0.95fr 1.05fr;
-            gap: 0.95rem;
-            align-items: stretch;
+        .fc-2 .fan-card-chip, .fc-3 .fan-card-chip, .fc-4 .fan-card-chip {
+            background: rgba(15, 23, 42, 0.08);
         }
-        .hero-device-frame {
-            background:
-                radial-gradient(circle at 50% 35%, rgba(45, 212, 191, 0.35) 0%, transparent 65%),
-                linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 18px;
-            padding: 0.85rem 0.65rem 0;
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            overflow: hidden;
-            min-height: 295px;
+        .fan-card h6 {
+            font-weight: 800;
+            font-size: 0.96rem;
+            margin: 0 0 0.2rem;
+            line-height: 1.2;
+        }
+        .fan-card p {
+            margin: 0;
+            font-size: 0.72rem;
+            line-height: 1.35;
+            opacity: 0.9;
         }
         .hero-phone-img {
             width: 100%;
-            max-width: 225px;
+            max-width: 145px;
             height: auto;
             display: block;
-            filter: drop-shadow(0 16px 32px rgba(2, 14, 20, 0.48));
-        }
-        .hero-feed-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 0.7rem;
-            justify-content: space-between;
-        }
-        .hero-feed-tile {
-            background: rgba(255, 255, 255, 0.93);
-            border-radius: 16px;
-            padding: 0.85rem 0.95rem;
-            box-shadow: 0 12px 26px rgba(2, 16, 20, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            transition: transform 0.2s ease;
-        }
-        .hero-feed-tile:hover {
-            transform: translateY(-2px);
-        }
-        .hero-feed-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-            margin-bottom: 0.35rem;
-        }
-        .hero-feed-badge {
-            font-size: 0.68rem;
-            font-weight: 700;
-            padding: 0.16rem 0.5rem;
-            border-radius: 999px;
-        }
-        .hero-feed-icon {
-            width: 34px;
-            height: 34px;
-            min-width: 34px;
-            border-radius: 10px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.98rem;
-        }
-        .hero-feed-tile h6 {
-            margin: 0;
-            font-size: 0.86rem;
-            font-weight: 800;
-            color: var(--navy-950);
-        }
-        .hero-feed-tile p {
-            margin: 0;
-            font-size: 0.76rem;
-            color: var(--slate-600);
-            line-height: 1.38;
+            margin: 0.35rem auto 0;
+            filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.25));
         }
 
         /* Stats strip */
@@ -872,11 +860,14 @@
         }
 
         @media (max-width: 991.98px) {
-            .hero { padding: 2.5rem 0 2.75rem; }
-            .hero-copy { text-align: center; }
-            .hero-subtitle { margin-left: auto; margin-right: auto; }
-            .hero-cta { justify-content: center; }
-            .hero-trust { justify-content: center; gap: 0.6rem 1rem; margin-top: 1.25rem; font-size: 0.88rem; }
+            .hero { padding: 2.75rem 0 3.25rem; }
+            .fan-card { width: 122px; height: 152px; padding: 0.75rem 0.65rem; margin-left: -20px; }
+            .fc-4 { width: 132px; height: 162px; }
+            .hero-phone-img { max-width: 112px; }
+            .fan-card h6 { font-size: 0.82rem; }
+            .fan-card p { font-size: 0.66rem; }
+            .fan-tag-left { left: 10%; }
+            .fan-tag-right { right: 8%; }
             .chevron-row { flex-direction: column; }
             .chev-step {
                 clip-path: none !important;
@@ -889,11 +880,23 @@
         }
 
         @media (max-width: 575.98px) {
-            .hero { padding: 2rem 0 2.25rem; }
+            .hero { padding: 2.25rem 0 2.75rem; }
+            .fan-tag { display: none; }
+            .fan-deck {
+                flex-wrap: wrap;
+                gap: 0.65rem;
+                padding-top: 0;
+            }
+            .fan-card {
+                width: calc(50% - 0.35rem);
+                height: 145px;
+                margin-left: 0 !important;
+                transform: none !important;
+            }
+            .fc-4 { width: 100%; height: 155px; order: -1; }
+            .fc-7 { display: none; }
+            .hero-phone-img { max-width: 125px; }
             .hero-cta .btn { width: 100%; }
-            .hero-hub-grid { grid-template-columns: 1fr; }
-            .hero-device-frame { min-height: 220px; }
-            .hero-phone-img { max-width: 190px; }
             .showcase-card { padding: 1.5rem 1.15rem 0; min-height: 330px; }
             .sc-sms .sc-sheet-back, .sc-sms .sc-sheet-front { width: 88%; }
             .pricing-tag-card { padding: 2.3rem 1.35rem 1.5rem; }
@@ -950,83 +953,69 @@
 
 <section class="hero">
     <div class="container position-relative" style="z-index:1;">
-        <div class="row align-items-center g-4 g-lg-5">
-            <div class="col-lg-6 hero-copy">
-                <div class="channel-pill">
-                    <span class="live-dot"></span>
-                    <span>Bulk SMS (UGSMS) &bull; Verified Domain Email</span>
-                </div>
-                <h1 class="hero-title mb-3">
-                    Your messages matter. <span class="hero-accent">Send SMS &amp; Email</span> that get through.
-                </h1>
-                <p class="hero-subtitle mb-4">
-                    Send, automate, and track business-critical Bulk SMS via UGSMS and DKIM-signed HTML emails from your own domain — all in one dashboard and REST API.
-                </p>
-                <div class="d-flex flex-wrap gap-2 hero-cta">
-                    <a href="/accounts/register/" class="btn btn-orange px-4 py-2">
-                        Create Free Account <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
-                    <a href="#api" class="btn btn-hero-outline">
-                        Explore REST API
-                    </a>
-                </div>
-                <div class="hero-trust">
-                    <span><i class="bi bi-check-circle-fill"></i>UGSMS Primary Routing</span>
-                    <span><i class="bi bi-check-circle-fill"></i>Custom Domain DKIM</span>
-                    <span><i class="bi bi-check-circle-fill"></i>Shared Credit Wallet</span>
-                </div>
-            </div>
+        <h1 class="hero-title">Your messages matter.<br>Send SMS &amp; Email that deliver.</h1>
 
-            <div class="col-lg-6">
-                <div class="hero-hub-card">
-                    <div class="hero-hub-bar">
-                        <span class="hero-hub-title">
-                            <i class="bi bi-lightning-charge-fill" style="color:#ff9f43;"></i>
-                            Wamz Messaging Hub
-                        </span>
-                        <span class="hero-hub-status"><i class="bi bi-check-circle-fill me-1"></i>All Systems Live</span>
+        <div class="fan-stage">
+            <span class="fan-tag fan-tag-left">@ugsms</span>
+            <span class="fan-tag fan-tag-right">@wamz.site</span>
+            <div class="fan-deck">
+                <div class="fan-card fc-1">
+                    <span class="fan-card-chip"><i class="bi bi-broadcast"></i> UGSMS</span>
+                    <div>
+                        <h6>Fast Routing</h6>
+                        <p>Vicotech verified SMS delivery across Uganda.</p>
                     </div>
-                    <div class="hero-hub-grid">
-                        <div class="hero-device-frame">
-                            <img src="{% static 'images/hero-phone-ui.png' %}?v=2"
-                                 alt="Hand holding a smartphone displaying Bulk SMS and Email alerts"
-                                 class="hero-phone-img">
-                        </div>
-                        <div class="hero-feed-stack">
-                            <div class="hero-feed-tile tile-1">
-                                <div class="hero-feed-top">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="hero-feed-icon" style="background:#e6f7f8;color:#0e7c86;"><i class="bi bi-chat-dots-fill"></i></span>
-                                        <h6>Bulk SMS</h6>
-                                    </div>
-                                    <span class="hero-feed-badge bg-success-subtle text-success">UGSMS Live</span>
-                                </div>
-                                <p>Sender <strong>Vicotech</strong> &bull; 420 alerts delivered cleanly.</p>
-                            </div>
-                            <div class="hero-feed-tile tile-2">
-                                <div class="hero-feed-top">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="hero-feed-icon" style="background:#fff1eb;color:#ff5c1b;"><i class="bi bi-envelope-paper-fill"></i></span>
-                                        <h6>Custom Domain Email</h6>
-                                    </div>
-                                    <span class="hero-feed-badge bg-primary-subtle text-primary">DKIM Pass</span>
-                                </div>
-                                <p><strong>noreply@hisdomain.com</strong> verified with 2048-bit RSA.</p>
-                            </div>
-                            <div class="hero-feed-tile tile-3">
-                                <div class="hero-feed-top">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="hero-feed-icon" style="background:#ecfdf5;color:#059669;"><i class="bi bi-code-slash"></i></span>
-                                        <h6>Unified REST API</h6>
-                                    </div>
-                                    <span class="hero-feed-badge bg-warning-subtle text-warning-emphasis">X-API-Key</span>
-                                </div>
-                                <p>Trigger OTP SMS &amp; HTML Email from one endpoint set.</p>
-                            </div>
-                        </div>
+                </div>
+                <div class="fan-card fc-2">
+                    <span class="fan-card-chip"><i class="bi bi-shield-lock"></i> OTP</span>
+                    <div>
+                        <h6>Instant Alerts</h6>
+                        <p>Code <strong>4829</strong> verified in under 1s.</p>
+                    </div>
+                </div>
+                <div class="fan-card fc-3">
+                    <span class="fan-card-chip"><i class="bi bi-clock-fill"></i> Queue</span>
+                    <div>
+                        <h6>5,000+ SMS</h6>
+                        <p>{{ pricing.chars_per_sms|default:160 }} chars = 1 SMS part.</p>
+                    </div>
+                </div>
+                <div class="fan-card fc-4 text-center">
+                    <span class="fan-card-chip mx-auto"><i class="bi bi-phone"></i> Unified Hub</span>
+                    <img src="{% static 'images/hero-phone-ui.png' %}?v=2"
+                         alt="Hand holding a smartphone displaying Bulk SMS and Email alerts"
+                         class="hero-phone-img">
+                </div>
+                <div class="fan-card fc-5">
+                    <span class="fan-card-chip"><i class="bi bi-code-slash"></i> API</span>
+                    <div>
+                        <h6>REST Endpoints</h6>
+                        <p><code>POST /api/v1/email/send/</code> &amp; SMS.</p>
+                    </div>
+                </div>
+                <div class="fan-card fc-6">
+                    <span class="fan-card-chip"><i class="bi bi-globe2"></i> Domain</span>
+                    <div>
+                        <h6>Custom DKIM</h6>
+                        <p>Send directly from noreply@hisdomain.com.</p>
+                    </div>
+                </div>
+                <div class="fan-card fc-7">
+                    <span class="fan-card-chip"><i class="bi bi-bar-chart-line"></i> Stats</span>
+                    <div>
+                        <h6>99.9% Live</h6>
+                        <p>Real-time graphs &amp; delivery logs.</p>
                     </div>
                 </div>
             </div>
+        </div>
+
+        <p class="hero-subtitle">
+            Businesses can reach customers by Bulk SMS via UGSMS and DKIM-verified HTML Email from their own domain — all from one wallet.
+        </p>
+        <div class="d-flex justify-content-center flex-wrap gap-2 hero-cta">
+            <a href="/accounts/register/" class="btn btn-dark-pill">Create Free Account</a>
+            <a href="#channels" class="btn btn-soft-pill">Read more</a>
         </div>
     </div>
 </section>
@@ -1543,15 +1532,10 @@
 
         // Tag hero elements for staggered page-load entrance
         const heroSequence = [
-            { sel: '.channel-pill', type: 'up', delay: 40 },
-            { sel: '.hero-title', type: 'up', delay: 110 },
-            { sel: '.hero-subtitle', type: 'up', delay: 180 },
-            { sel: '.hero-cta', type: 'up', delay: 250 },
-            { sel: '.hero-trust', type: 'up', delay: 320 },
-            { sel: '.hero-hub-card', type: 'scale', delay: 160 },
-            { sel: '.tile-1', type: 'right', delay: 260 },
-            { sel: '.tile-2', type: 'right', delay: 340 },
-            { sel: '.tile-3', type: 'right', delay: 420 },
+            { sel: '.hero-title', type: 'up', delay: 40 },
+            { sel: '.fan-stage', type: 'scale', delay: 140 },
+            { sel: '.hero-subtitle', type: 'up', delay: 240 },
+            { sel: '.hero-cta', type: 'up', delay: 320 },
         ];
 
         heroSequence.forEach(({ sel, type, delay }) => {
