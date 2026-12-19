@@ -24,13 +24,7 @@
         }
         * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
         body {
-            background:
-                radial-gradient(circle at 15% 12%, rgba(14, 124, 134, 0.28) 0%, transparent 42%),
-                radial-gradient(circle at 86% 14%, rgba(255, 92, 27, 0.22) 0%, transparent 38%),
-                radial-gradient(circle at 75% 84%, rgba(16, 185, 129, 0.22) 0%, transparent 44%),
-                radial-gradient(circle at 30% 78%, rgba(59, 130, 246, 0.16) 0%, transparent 40%),
-                linear-gradient(155deg, #dff1f4 0%, #eef7f9 55%, #f7fbfc 100%);
-            background-attachment: fixed;
+            background: #f4f7f9;
             color: #0c1f24;
             min-height: 100vh;
             overflow-x: hidden;
@@ -38,9 +32,7 @@
         main { min-width: 0; }
         pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
         .sidebar {
-            background: rgba(3, 27, 32, 0.92);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: var(--teal-950);
             border-right: 1px solid rgba(255, 255, 255, 0.08);
             color: #fff;
         }
@@ -82,107 +74,68 @@
             font-size: .8rem;
         }
         .mobile-topbar {
-            background: rgba(3, 27, 32, 0.94);
-            backdrop-filter: blur(12px);
+            background: var(--teal-950);
             color: #fff;
             padding: .75rem 1rem;
         }
         .card {
-            background: rgba(255, 255, 255, 0.56);
-            backdrop-filter: blur(20px) saturate(155%);
-            -webkit-backdrop-filter: blur(20px) saturate(155%);
-            border: 1px solid rgba(255, 255, 255, 0.78);
-            border-radius: 18px;
-            box-shadow: 0 12px 34px rgba(3, 27, 32, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            background: #fff;
+            border: 1px solid #e2eaee;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(3, 27, 32, 0.04);
         }
         .card-header {
-            background: rgba(255, 255, 255, 0.38);
-            border-bottom: 1px solid rgba(14, 124, 134, 0.12);
+            background: #fff;
+            border-bottom: 1px solid #e2eaee;
             font-weight: 700;
             color: var(--teal-900);
             padding: .9rem 1.15rem;
-            border-radius: 18px 18px 0 0 !important;
+            border-radius: 16px 16px 0 0 !important;
         }
         .stat-card {
-            background: rgba(255, 255, 255, 0.56);
-            backdrop-filter: blur(22px) saturate(165%);
-            -webkit-backdrop-filter: blur(22px) saturate(165%);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            border-radius: 18px;
+            background: #fff;
+            border: 1px solid #e2eaee;
+            border-radius: 16px;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 12px 32px rgba(3, 27, 32, 0.09), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-            transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease, background .2s ease;
-        }
-        .stat-card .card-body {
-            position: relative;
-            z-index: 1;
-        }
-        .stat-card::after {
-            content: '';
-            position: absolute;
-            width: 110px;
-            height: 110px;
-            border-radius: 50%;
-            right: -28px;
-            bottom: -36px;
-            pointer-events: none;
-            opacity: 0.45;
-            filter: blur(4px);
+            box-shadow: 0 4px 18px rgba(3, 27, 32, 0.05);
+            transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease;
         }
         .stat-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 18px 40px rgba(3, 27, 32, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+            box-shadow: 0 14px 28px rgba(3, 27, 32, 0.12);
         }
-        .stat-card.glass-coral {
-            background: linear-gradient(135deg, rgba(255, 92, 27, 0.22) 0%, rgba(255, 162, 92, 0.12) 55%, rgba(255, 255, 255, 0.52) 100%);
-            border-color: rgba(255, 132, 82, 0.44);
-        }
-        .stat-card.glass-coral::after { background: radial-gradient(circle, rgba(255, 92, 27, 0.35), transparent 70%); }
-        .stat-card.glass-coral .stat-icon {
-            background: linear-gradient(135deg, #ff5c1b 0%, #fb923c 100%);
+        .stat-card.stat-solid {
+            border: none;
             color: #fff;
-            box-shadow: 0 8px 18px rgba(255, 92, 27, 0.28);
         }
-
-        .stat-card.glass-emerald {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(52, 211, 153, 0.12) 55%, rgba(255, 255, 255, 0.52) 100%);
-            border-color: rgba(16, 185, 129, 0.40);
-        }
-        .stat-card.glass-emerald::after { background: radial-gradient(circle, rgba(16, 185, 129, 0.35), transparent 70%); }
-        .stat-card.glass-emerald .stat-icon {
-            background: linear-gradient(135deg, #059669 0%, #34d399 100%);
+        .stat-card.stat-solid .text-muted { color: rgba(255, 255, 255, 0.85) !important; }
+        .stat-card.stat-solid .text-success { color: #d1fae5 !important; }
+        .stat-card.stat-solid h3,
+        .stat-card.stat-solid a,
+        .stat-card.stat-solid .small-kicker { color: #fff !important; }
+        .stat-card.stat-solid .stat-icon {
+            background: rgba(255, 255, 255, 0.22);
             color: #fff;
-            box-shadow: 0 8px 18px rgba(5, 150, 105, 0.26);
         }
-
-        .stat-card.glass-teal {
-            background: linear-gradient(135deg, rgba(14, 124, 134, 0.22) 0%, rgba(45, 212, 191, 0.12) 55%, rgba(255, 255, 255, 0.52) 100%);
-            border-color: rgba(14, 124, 134, 0.38);
+        .stat-card.stat-coral {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            box-shadow: 0 10px 24px rgba(234, 88, 12, 0.24);
         }
-        .stat-card.glass-teal::after { background: radial-gradient(circle, rgba(14, 124, 134, 0.34), transparent 70%); }
-        .stat-card.glass-teal .stat-icon {
-            background: linear-gradient(135deg, #0e7c86 0%, #2dd4bf 100%);
-            color: #fff;
-            box-shadow: 0 8px 18px rgba(14, 124, 134, 0.26);
+        .stat-card.stat-emerald {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 10px 24px rgba(5, 150, 105, 0.24);
         }
-
-        .stat-card.glass-sky {
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.18) 0%, rgba(56, 189, 248, 0.12) 55%, rgba(255, 255, 255, 0.52) 100%);
-            border-color: rgba(59, 130, 246, 0.36);
+        .stat-card.stat-teal {
+            background: linear-gradient(135deg, #0e7c86 0%, #064e56 100%);
+            box-shadow: 0 10px 24px rgba(14, 124, 134, 0.24);
         }
-        .stat-card.glass-sky::after { background: radial-gradient(circle, rgba(37, 99, 235, 0.30), transparent 70%); }
-        .stat-card.glass-sky .stat-icon {
-            background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
-            color: #fff;
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.26);
+        .stat-card.stat-sky {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.24);
         }
         .table {
-            --bs-table-bg: transparent;
-            --bs-table-hover-bg: rgba(14, 124, 134, 0.06);
-        }
-        .table-light {
-            --bs-table-bg: rgba(255, 255, 255, 0.45);
+            --bs-table-hover-bg: rgba(14, 124, 134, 0.04);
         }
         .stat-icon {
             width: 46px;
