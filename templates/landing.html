@@ -183,13 +183,25 @@
             max-width: 520px;
             margin: 2.2rem auto 1.6rem;
         }
+        .btn-hero-primary {
+            padding: 0.72rem 1.75rem;
+            font-size: 0.98rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
         .btn-hero-outline {
             border: 1.5px solid rgba(255, 255, 255, 0.45);
             color: #fff;
             border-radius: 999px;
-            font-weight: 600;
-            padding: 0.65rem 1.45rem;
+            font-size: 0.98rem;
+            font-weight: 700;
+            padding: 0.72rem 1.75rem;
             background: rgba(255, 255, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
         }
         .btn-hero-outline:hover {
@@ -316,13 +328,70 @@
 
         /* Stats strip */
         .stats-strip {
-            background: #fff;
+            background: linear-gradient(180deg, #eff6f8 0%, #ffffff 100%);
             border-bottom: 1px solid var(--slate-200);
             padding: 2.25rem 0;
         }
-        .stat-num { font-size: 2rem; font-weight: 800; color: var(--navy-900); line-height: 1.1; }
+        .stat-card {
+            height: 100%;
+            background: #fff;
+            border: 1px solid #e2eef2;
+            border-radius: 18px;
+            padding: 1.25rem 1rem;
+            box-shadow: 0 12px 28px rgba(3, 27, 32, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 34px rgba(3, 27, 32, 0.09);
+        }
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            margin-bottom: 0.7rem;
+        }
+        .st-teal::before { background: linear-gradient(90deg, #0e7c86, #2dd4bf); }
+        .st-teal .stat-icon { background: #e6f7f8; color: #0e7c86; }
+        .st-orange::before { background: linear-gradient(90deg, #ff5c1b, #fb923c); }
+        .st-orange .stat-icon { background: #fff1eb; color: #ff5c1b; }
+        .st-emerald::before { background: linear-gradient(90deg, #059669, #34d399); }
+        .st-emerald .stat-icon { background: #ecfdf5; color: #059669; }
+        .st-sky::before { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+        .st-sky .stat-icon { background: #eff6ff; color: #2563eb; }
+        .stat-num {
+            font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+            font-weight: 800;
+            color: var(--navy-900);
+            line-height: 1.15;
+            white-space: nowrap;
+        }
         .stat-num span { color: var(--orange-500); }
-        .stat-label { color: var(--slate-600); font-size: 0.9rem; font-weight: 500; margin-top: 0.25rem; }
+        .stat-label {
+            color: var(--slate-600);
+            font-size: 0.86rem;
+            font-weight: 600;
+            margin-top: 0.28rem;
+            line-height: 1.35;
+        }
 
         /* Modern Showcase Cards (Channels) */
         .glass-mesh-light {
@@ -917,6 +986,11 @@
             .fan-card code { font-size: 0.52rem; }
             .hero-subtitle { font-size: 0.94rem; margin: 1.5rem auto 1.25rem; }
             .hero-cta .btn { width: 100%; }
+            .stats-strip { padding: 1.5rem 0; }
+            .stat-card { padding: 1rem 0.65rem; border-radius: 15px; }
+            .stat-icon { width: 38px; height: 38px; font-size: 1rem; margin-bottom: 0.5rem; }
+            .stat-num { font-size: 1.22rem; }
+            .stat-label { font-size: 0.78rem; }
             .showcase-card { padding: 1.5rem 1.15rem 0; min-height: 330px; }
             .sc-sms .sc-sheet-back, .sc-sms .sc-sheet-front { width: 88%; }
             .pricing-tag-card { padding: 2.3rem 1.35rem 1.5rem; }
@@ -1034,30 +1108,42 @@
             Businesses can reach customers by Bulk SMS via UGSMS and DKIM-verified HTML Email from their own domain — all from one wallet.
         </p>
         <div class="d-flex justify-content-center flex-wrap gap-2 hero-cta">
-            <a href="/accounts/register/" class="btn btn-orange btn-lg px-4">Create Free Account</a>
-            <a href="#channels" class="btn btn-hero-outline">Read more</a>
+            <a href="/accounts/register/" class="btn btn-orange btn-hero-primary">Create Free Account</a>
+            <a href="/accounts/login/" class="btn btn-hero-outline"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
         </div>
     </div>
 </section>
 
 <section class="stats-strip">
     <div class="container">
-        <div class="row text-center g-4">
+        <div class="row text-center g-3 g-md-4">
             <div class="col-6 col-md-3">
-                <div class="stat-num"><strong class="stat-count" data-start="1" data-target="2" data-decimals="0">2</strong> <span>Channels</span></div>
-                <div class="stat-label">Bulk SMS &amp; Bulk Email</div>
+                <div class="stat-card st-teal">
+                    <div class="stat-icon"><i class="bi bi-broadcast-pin"></i></div>
+                    <div class="stat-num"><strong class="stat-count" data-start="1" data-target="2" data-decimals="0">2</strong> <span>Channels</span></div>
+                    <div class="stat-label">Bulk SMS &amp; Bulk Email</div>
+                </div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="stat-num"><strong class="stat-count" data-start="1" data-target="1" data-decimals="0">1</strong> <span>Credit</span></div>
-                <div class="stat-label">Per SMS Part or Email</div>
+                <div class="stat-card st-orange">
+                    <div class="stat-icon"><i class="bi bi-coin"></i></div>
+                    <div class="stat-num"><strong class="stat-count" data-start="1" data-target="1" data-decimals="0">1</strong> <span>Credit</span></div>
+                    <div class="stat-label">Per SMS Part or Email</div>
+                </div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="stat-num"><strong class="stat-count" data-start="1" data-target="99.9" data-decimals="1">99.9</strong><span>%</span></div>
-                <div class="stat-label">Platform Uptime</div>
+                <div class="stat-card st-emerald">
+                    <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+                    <div class="stat-num"><strong class="stat-count" data-start="1" data-target="99.9" data-decimals="1">99.9</strong><span>%</span></div>
+                    <div class="stat-label">Platform Uptime</div>
+                </div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="stat-num"><strong class="stat-count" data-start="1" data-target="24" data-decimals="0">24</strong><span>/7</span></div>
-                <div class="stat-label">Automated Scheduling</div>
+                <div class="stat-card st-sky">
+                    <div class="stat-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+                    <div class="stat-num"><strong class="stat-count" data-start="1" data-target="24" data-decimals="0">24</strong><span>/7</span></div>
+                    <div class="stat-label">Automated Scheduling</div>
+                </div>
             </div>
         </div>
     </div>
