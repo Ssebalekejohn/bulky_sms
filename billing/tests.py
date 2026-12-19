@@ -82,3 +82,9 @@ class BillingTests(TestCase):
         self.assertEqual(email_resp.status_code, 200)
         self.assertContains(email_resp, 'clientEmailBar')
         self.assertContains(email_resp, 'clientEmailDonut')
+
+    def test_seed_packages_handles_duplicate_package_names(self):
+        CreditPackage.objects.create(name='Starter', credits=100, price=Decimal('2.00'))
+        CreditPackage.objects.create(name='Starter', credits=5000, price=Decimal('175000.00'))
+        call_command('seed_packages')
+        self.assertEqual(CreditPackage.objects.filter(name='Starter').count(), 2)
