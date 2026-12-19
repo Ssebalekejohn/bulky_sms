@@ -1,5 +1,7 @@
+import re
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core import mail
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from accounts.models import ProductApp, MessageTemplate
 
@@ -72,3 +74,64 @@ class LandingAndAuthTests(TestCase):
         self.client.post(reverse('app_rotate_key', args=[app.id]))
         app.refresh_from_db()
         self.assertNotEqual(app.api_key, old_key)
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', DEFAULT_FROM_EMAIL='noreply@wamz.site')
+    def test_forgot_password_and_resend_reset_email(self):
+        user = User.objects.create_user(username='resetuser', email='reset@example.com', password='OldPassword123!')
+        login_page = self.client.get(reverse('login'))
+        self.assertContains(login_page, reverse('password_reset'))
+        self.assertContains(login_page, reverse('resend_auth_email'))
+
+        resp = self.client.post(reverse('password_reset'), {'identifier': 'reset@example.com'})
+        self.assertRedirects(resp, reverse('password_reset_done'))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('reset', mail.outbox[0].subject.lower())
+
+        resend_resp = self.client.post(reverse('password_reset_resend'))
+        self.assertRedirects(resend_resp, reverse('password_reset_done'))
+        self.assertEqual(len(mail.outbox), 2)
+
+        match = re.search(r'/accounts/reset/[^/\s]+/[^/\s]+/', mail.outbox[1].body)
+        self.assertIsNotNone(match)
+        confirm_url = match.group(0)
+        c_get = self.client.get(confirm_url, follow=True)
+        self.assertEqual(c_get.status_code, 200)
+        # PasswordResetConfirmView redirects to /accounts/reset/<uid>/set-password/
+        set_url = c_get.redirect_chain[-1][0]
+        c_post = self.client.post(set_url, {
+            'new_password1': 'NewStrongPass99!',
+            'new_password2': 'NewStrongPass99!',
+        })
+        self.assertRedirects(c_post, reverse('password_reset_complete'))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('NewStrongPass99!'))
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', DEFAULT_FROM_EMAIL='noreply@wamz.site')
+    def test_resend_verification_email_and_verify_link(self):
+        reg_resp = self.client.post(reverse('register'), {
+            'username': 'verifyme',
+            'email': 'verifyme@example.com',
+            'phone': '+256700000088',
+            'company': 'Vicotech',
+            'password1': 'Str0ngPass!88',
+            'password2': 'Str0ngPass!88',
+        })
+        self.assertRedirects(reg_resp, reverse('dashboard'))
+        user = User.objects.get(username='verifyme')
+        self.assertFalse(user.email_verified)
+        self.assertEqual(len(mail.outbox), 1)
+
+        self.client.logout()
+        resend_resp = self.client.post(reverse('resend_auth_email'), {
+            'identifier': 'verifyme@example.com',
+            'email_type': 'verify',
+        })
+        self.assertEqual(resend_resp.status_code, 200)
+        self.assertEqual(len(mail.outbox), 2)
+
+        match = re.search(r'/accounts/verify-email/[^/\s]+/[^/\s]+/', mail.outbox[1].body)
+        self.assertIsNotNone(match)
+        v_resp = self.client.get(match.group(0))
+        self.assertRedirects(v_resp, reverse('login'))
+        user.refresh_from_db()
+        self.assertTrue(user.email_verified)

@@ -232,6 +232,17 @@
             </div>
         </nav>
         <main class="col-md-9 col-lg-10 p-3 p-md-4">
+            {% if not user.email_verified and user.email %}
+            <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 small" role="alert">
+                <span><i class="bi bi-envelope-exclamation me-1"></i>Please verify your email address (<strong>{{ user.email }}</strong>) so you always receive account alerts and password resets.</span>
+                <form method="post" action="{% url 'resend_auth_email' %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="identifier" value="{{ user.email }}">
+                    <input type="hidden" name="email_type" value="verify">
+                    <button type="submit" class="btn btn-sm btn-outline-dark py-0 px-2">Resend verification email</button>
+                </form>
+            </div>
+            {% endif %}
             {% if messages %}
                 {% for msg in messages %}
                 <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show" role="alert">

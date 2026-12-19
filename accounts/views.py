@@ -1,12 +1,96 @@
 import json
+from django.conf import settings
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login
+from django.contrib.auth import login, get_user_model
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.views import LoginView
 from django.contrib import messages
 from django.db.models import Count, Q, Sum
+from django.urls import reverse
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from .forms import RegisterForm, ProfileForm, ProductAppForm, MessageTemplateForm
 from .models import ProductApp, MessageTemplate
+
+User = get_user_model()
+
+
+def _send_password_reset_email(request, user):
+    from email_app.gateway import send_email
+    if not user.email:
+        return {'success': False, 'error': 'No email on account'}
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    reset_url = request.build_absolute_uri(
+        reverse('password_reset_confirm', kwargs={'uidb64': uid, 'token': token})
+    )
+    body_text = (
+        f'Hi {user.username},\n\n'
+        f'Use the link below to reset your Wamz BulkSMS & Email password:\n'
+        f'{reset_url}\n\n'
+        f'If you did not request this, you can safely ignore this message.\n'
+    )
+    body_html = (
+        f'<div style="font-family:sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e2eaee;border-radius:12px;">'
+        f'<h2 style="color:#06353d;margin-top:0;">Reset Your Password</h2>'
+        f'<p>Hi <strong>{user.username}</strong>,</p>'
+        f'<p>Click the button below to choose a new password for your Wamz account:</p>'
+        f'<p style="margin:24px 0;"><a href="{reset_url}" style="background:#ff5c1b;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:700;">Reset Password</a></p>'
+        f'<p style="color:#64748b;font-size:13px;">Or copy this link:<br>{reset_url}</p>'
+        f'</div>'
+    )
+    return send_email(
+        to_email=user.email,
+        subject='Reset your Wamz password',
+        body_text=body_text,
+        body_html=body_html,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        from_name='Wamz BulkSMS & Email',
+    )
+
+
+def _send_verification_email(request, user):
+    from email_app.gateway import send_email
+    if not user.email:
+        return {'success': False, 'error': 'No email on account'}
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    verify_url = request.build_absolute_uri(
+        reverse('verify_email', kwargs={'uidb64': uid, 'token': token})
+    )
+    body_text = (
+        f'Hi {user.username},\n\n'
+        f'Confirm your email address for Wamz BulkSMS & Email by visiting:\n'
+        f'{verify_url}\n'
+    )
+    body_html = (
+        f'<div style="font-family:sans-serif;max-width:520px;margin:auto;padding:24px;border:1px solid #e2eaee;border-radius:12px;">'
+        f'<h2 style="color:#06353d;margin-top:0;">Verify Your Email</h2>'
+        f'<p>Hi <strong>{user.username}</strong>,</p>'
+        f'<p>Please confirm your email address so you always receive account alerts and password resets:</p>'
+        f'<p style="margin:24px 0;"><a href="{verify_url}" style="background:#0e7c86;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:700;">Verify Email Address</a></p>'
+        f'<p style="color:#64748b;font-size:13px;">Or copy this link:<br>{verify_url}</p>'
+        f'</div>'
+    )
+    return send_email(
+        to_email=user.email,
+        subject='Verify your Wamz email address',
+        body_text=body_text,
+        body_html=body_html,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        from_name='Wamz BulkSMS & Email',
+    )
+
+
+def _find_active_users(identifier):
+    val = (identifier or '').strip()
+    if not val:
+        return User.objects.none()
+    return User.objects.filter(
+        Q(email__iexact=val) | Q(username__iexact=val),
+        is_active=True,
+    ).exclude(email='')
 
 
 def register(request):
@@ -17,7 +101,8 @@ def register(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
-            messages.success(request, 'Account created successfully!')
+            _send_verification_email(request, user)
+            messages.success(request, 'Account created successfully! Check your email for a verification link.')
             return redirect('dashboard')
     else:
         form = RegisterForm()
@@ -27,6 +112,93 @@ def register(request):
 class CustomLoginView(LoginView):
     template_name = 'accounts/login.html'
     redirect_authenticated_user = True
+
+
+def password_reset_request(request):
+    if request.method == 'POST':
+        identifier = (request.POST.get('identifier') or '').strip()
+        if not identifier:
+            messages.error(request, 'Please enter your email address or username.')
+            return render(request, 'accounts/password_reset.html', {'identifier': ''})
+        request.session['last_reset_identifier'] = identifier
+        for u in _find_active_users(identifier):
+            _send_password_reset_email(request, u)
+        return redirect('password_reset_done')
+    return render(request, 'accounts/password_reset.html', {
+        'identifier': request.session.get('last_reset_identifier', ''),
+    })
+
+
+def password_reset_done(request):
+    return render(request, 'accounts/password_reset_done.html', {
+        'last_identifier': request.session.get('last_reset_identifier', ''),
+    })
+
+
+def password_reset_resend(request):
+    if request.method == 'POST':
+        identifier = (
+            request.POST.get('identifier')
+            or request.session.get('last_reset_identifier')
+            or ''
+        ).strip()
+        if not identifier:
+            messages.error(request, 'Enter your email or username first to resend a reset link.')
+            return redirect('password_reset')
+        request.session['last_reset_identifier'] = identifier
+        for u in _find_active_users(identifier):
+            _send_password_reset_email(request, u)
+        messages.success(request, 'Reset email resent! Check your inbox or spam folder.')
+    return redirect('password_reset_done')
+
+
+def resend_auth_email(request):
+    default_ident = request.user.email if request.user.is_authenticated else request.session.get('last_reset_identifier', '')
+    selected_type = request.POST.get('email_type') or request.GET.get('type') or 'verify'
+    sent_done = False
+
+    if request.method == 'POST':
+        identifier = (request.POST.get('identifier') or default_ident or '').strip()
+        if not identifier:
+            messages.error(request, 'Please enter your email address or username.')
+        else:
+            request.session['last_reset_identifier'] = identifier
+            for u in _find_active_users(identifier):
+                if selected_type == 'reset':
+                    _send_password_reset_email(request, u)
+                else:
+                    _send_verification_email(request, u)
+            sent_done = True
+            label = 'password reset' if selected_type == 'reset' else 'verification'
+            messages.success(
+                request,
+                f'If an account matches "{identifier}", we sent a fresh {label} email. Please check your inbox and spam folder.',
+            )
+            default_ident = identifier
+
+    return render(request, 'accounts/resend_email.html', {
+        'identifier': default_ident,
+        'email_type': selected_type,
+        'sent_done': sent_done,
+    })
+
+
+def verify_email(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is not None and default_token_generator.check_token(user, token):
+        if not user.email_verified:
+            user.email_verified = True
+            user.save(update_fields=['email_verified'])
+        messages.success(request, f'Email {user.email} verified successfully!')
+        return redirect('dashboard' if request.user.is_authenticated else 'login')
+
+    messages.error(request, 'This verification link is invalid or has expired. You can request a fresh email below.')
+    return redirect('resend_auth_email')
 
 
 @login_required

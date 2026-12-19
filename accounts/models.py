@@ -15,6 +15,7 @@ class User(AbstractUser):
     company = models.CharField(max_length=100, blank=True)
     sender_id = models.CharField(max_length=11, blank=True, help_text='Custom SMS sender name (max 11 chars)')
     api_key = models.CharField(max_length=64, blank=True, unique=True, null=True)
+    email_verified = models.BooleanField(default=False)
 
     def __str__(self):
         return self.email or self.username

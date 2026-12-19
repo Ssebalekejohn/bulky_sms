@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #031b20 0%, #074650 55%, #0e7c86 100%);
+        min-height: 100vh;
+    }
+    .auth-shell {
+        max-width: 860px;
+        margin: 3.5rem auto;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 28px 70px rgba(2, 16, 20, 0.45);
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.42);
+    }
+    .auth-brand-panel {
+        background: rgba(3, 27, 32, 0.85);
+        color: #fff;
+        padding: 2.5rem 2.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+    }
+    .auth-logo { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: #fff; }
+    .auth-logo-mark {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: #ff5c1b; color: #fff;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+    .auth-logo-text { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .auth-logo-text span { color: #ff5c1b; }
+    .auth-form-panel { padding: 2.5rem; }
+    .auth-title { font-weight: 800; color: #06353d; }
+    .auth-link { color: #0e7c86; font-weight: 700; text-decoration: none; }
+    .auth-link:hover { color: #ff5c1b; }
+    .btn-coral { background: #ff5c1b; border: none; color: #fff; font-weight: 700; border-radius: 999px; padding: 0.7rem 1.5rem; }
+    .btn-coral:hover { background: #e0460a; color: #fff; }
+    @media (max-width: 575.98px) {
+        .auth-shell { margin: 1.25rem auto; border-radius: 16px; }
+        .auth-form-panel { padding: 1.5rem 1.25rem; }
+    }
+</style>
+{% endblock %}
+{% block auth_content %}
+<div class="auth-shell">
+    <div class="row g-0">
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="auth-brand-panel">
+                <div>
+                    <a href="{% url 'landing' %}" class="auth-logo mb-4">
+                        <span class="auth-logo-mark"><i class="bi bi-chat-square-text-fill"></i></span>
+                        <span class="auth-logo-text">bulk<span>sms</span></span>
+                    </a>
+                    {% block auth_side %}{% endblock %}
+                </div>
+                <div class="pt-4 border-top border-white border-opacity-10 small" style="color:rgba(255,255,255,0.65);">
+                    <i class="bi bi-shield-lock me-1"></i> Delivered via mail.wamz.site
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="auth-form-panel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <a href="{% url 'login' %}" class="text-decoration-none small fw-semibold" style="color:#476066;">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Sign In
+                    </a>
+                    <span class="badge rounded-pill" style="background:#fff1eb;color:#e0460a;">Account Recovery</span>
+                </div>
+                {% block auth_body %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
