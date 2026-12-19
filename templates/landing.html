@@ -142,50 +142,66 @@
 
         /* Hero */
         .hero {
-            background: linear-gradient(125deg, #031b20 0%, #074650 50%, #0e7c86 100%);
+            background:
+                radial-gradient(circle at 18% 20%, rgba(45, 212, 191, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 86% 78%, rgba(255, 92, 27, 0.20) 0%, transparent 44%),
+                linear-gradient(135deg, #02161b 0%, #053942 52%, #0c6d77 100%);
             position: relative;
             overflow: hidden;
-            padding: 2.25rem 0 0;
+            padding: 3.5rem 0 4rem;
         }
-        .hero-copy { padding-bottom: 2.75rem; }
         .hero::before {
             content: '';
             position: absolute;
             inset: 0;
-            background:
-                linear-gradient(145deg, transparent 28%, rgba(255, 255, 255, 0.04) 28.5%, rgba(255, 255, 255, 0.04) 37%, transparent 37.5%),
-                radial-gradient(circle at 75% 48%, var(--teal-glow) 0%, transparent 55%);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 26px 26px;
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 90%);
+            -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 90%);
             pointer-events: none;
         }
         .channel-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.22);
+            gap: 0.55rem;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
             color: #fff;
-            padding: 0.4rem 0.95rem;
+            padding: 0.42rem 1rem;
             border-radius: 999px;
             font-size: 0.84rem;
             font-weight: 600;
-            margin-bottom: 1.15rem;
+            margin-bottom: 1.2rem;
         }
-        .channel-pill i { color: #ff9f43; }
+        .channel-pill .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.24);
+        }
         .hero-title {
-            font-size: clamp(2.1rem, 3.8vw, 3.35rem);
+            font-size: clamp(2.1rem, 3.6vw, 3.25rem);
             font-weight: 800;
             color: #fff;
-            line-height: 1.12;
+            line-height: 1.13;
             letter-spacing: -0.025em;
         }
+        .hero-accent {
+            background: linear-gradient(90deg, #ff9f43 0%, #ff5c1b 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
         .hero-subtitle {
-            color: rgba(255, 255, 255, 0.88);
-            font-size: 1.12rem;
+            color: rgba(255, 255, 255, 0.84);
+            font-size: 1.08rem;
             line-height: 1.65;
-            max-width: 530px;
+            max-width: 520px;
         }
         .btn-hero-outline {
-            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
             color: #fff;
             border-radius: 999px;
             font-weight: 600;
@@ -200,76 +216,127 @@
         .hero-trust {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.75rem 1.25rem;
-            margin-top: 1.5rem;
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 0.9rem;
+            gap: 0.7rem 1.2rem;
+            margin-top: 1.6rem;
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 0.88rem;
             font-weight: 500;
         }
         .hero-trust i { color: #ff9f43; margin-right: 0.35rem; }
 
-        /* Hero transparent PNG smartphone + floating SMS & Email cards */
-        .hero-stage {
-            position: relative;
-            max-width: 620px;
-            min-height: 440px;
-            margin: 0 auto;
+        /* Modern Hero Glass Hub Stage */
+        .hero-hub-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 24px;
+            padding: 1.15rem;
+            box-shadow: 0 28px 64px rgba(2, 14, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+        .hero-hub-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.35rem 0.45rem 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 1rem;
+        }
+        .hero-hub-title {
+            color: rgba(255, 255, 255, 0.92);
+            font-weight: 700;
+            font-size: 0.84rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .hero-hub-status {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(110, 231, 183, 0.3);
+            border-radius: 999px;
+            padding: 0.22rem 0.65rem;
+            font-size: 0.73rem;
+            font-weight: 700;
+        }
+        .hero-hub-grid {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 0.95rem;
+            align-items: stretch;
+        }
+        .hero-device-frame {
+            background:
+                radial-gradient(circle at 50% 35%, rgba(45, 212, 191, 0.35) 0%, transparent 65%),
+                linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            padding: 0.85rem 0.65rem 0;
             display: flex;
             align-items: flex-end;
             justify-content: center;
+            overflow: hidden;
+            min-height: 295px;
         }
         .hero-phone-img {
             width: 100%;
-            max-width: 390px;
+            max-width: 225px;
             height: auto;
             display: block;
-            filter: drop-shadow(0 24px 48px rgba(2, 14, 28, 0.52));
-            position: relative;
-            z-index: 1;
+            filter: drop-shadow(0 16px 32px rgba(2, 14, 20, 0.48));
         }
-        .hero-float-card {
-            position: absolute;
-            z-index: 2;
-            background: rgba(255, 255, 255, 0.86);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.65);
-            border-radius: 15px;
-            padding: 0.6rem 0.8rem 0.6rem 0.6rem;
-            box-shadow: 0 16px 36px rgba(2, 16, 32, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        .hero-feed-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            justify-content: space-between;
+        }
+        .hero-feed-tile {
+            background: rgba(255, 255, 255, 0.93);
+            border-radius: 16px;
+            padding: 0.85rem 0.95rem;
+            box-shadow: 0 12px 26px rgba(2, 16, 20, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            transition: transform 0.2s ease;
+        }
+        .hero-feed-tile:hover {
+            transform: translateY(-2px);
+        }
+        .hero-feed-top {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            width: 205px;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.35rem;
         }
-        .hfc-1 { top: 4%; left: 0; }
-        .hfc-2 { top: 10%; right: 0; }
-        .hfc-3 { top: 38%; left: 0; }
-        .hfc-4 { top: 48%; right: 0; }
-        .hero-float-icon {
-            width: 42px;
-            height: 42px;
-            min-width: 42px;
+        .hero-feed-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.16rem 0.5rem;
+            border-radius: 999px;
+        }
+        .hero-feed-icon {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
             border-radius: 10px;
-            background: var(--orange-500);
-            color: #fff;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15rem;
+            font-size: 0.98rem;
         }
-        .hero-float-card h6 {
-            margin: 0 0 0.1rem;
+        .hero-feed-tile h6 {
+            margin: 0;
             font-size: 0.86rem;
             font-weight: 800;
-            color: var(--orange-500);
+            color: var(--navy-950);
         }
-        .hero-float-card p {
+        .hero-feed-tile p {
             margin: 0;
             font-size: 0.76rem;
-            line-height: 1.32;
-            color: var(--slate-900);
-            font-weight: 600;
+            color: var(--slate-600);
+            line-height: 1.38;
         }
 
         /* Stats strip */
@@ -795,61 +862,21 @@
             transform: none;
         }
 
-        @keyframes floatGentle {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .js-anim .hero-float-card.is-visible {
-            animation: floatGentle 5.5s ease-in-out infinite;
-        }
-        .js-anim .hfc-2.is-visible { animation-delay: 0.7s; }
-        .js-anim .hfc-3.is-visible { animation-delay: 1.4s; }
-        .js-anim .hfc-4.is-visible { animation-delay: 2.1s; }
-
         @media (prefers-reduced-motion: reduce) {
             .js-anim [data-reveal] {
                 opacity: 1 !important;
                 transform: none !important;
                 transition: none !important;
             }
-            .js-anim .hero-float-card.is-visible,
             .js-anim .pricing-tag-card { animation: none !important; }
         }
 
-        @media (min-width: 992px) and (max-width: 1199.98px) {
-            .hero-stage { min-height: 400px; }
-            .hero-phone-img { max-width: 320px; }
-            .hero-float-card { width: 185px; padding: 0.55rem 0.65rem 0.55rem 0.55rem; }
-            .hero-float-icon { width: 38px; height: 38px; min-width: 38px; font-size: 1.05rem; }
-        }
-
         @media (max-width: 991.98px) {
-            .hero { padding: 1.75rem 0 0; }
-            .hero-copy { text-align: center; padding-bottom: 1.25rem; }
+            .hero { padding: 2.5rem 0 2.75rem; }
+            .hero-copy { text-align: center; }
             .hero-subtitle { margin-left: auto; margin-right: auto; }
             .hero-cta { justify-content: center; }
             .hero-trust { justify-content: center; gap: 0.6rem 1rem; margin-top: 1.25rem; font-size: 0.88rem; }
-            .hero-stage {
-                min-height: auto;
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 0.75rem;
-                align-items: stretch;
-                padding-bottom: 2rem;
-            }
-            .hero-phone-img {
-                grid-column: 1 / -1;
-                justify-self: center;
-                max-width: 260px;
-                order: -1;
-            }
-            .hero-float-card {
-                position: static;
-                width: 100%;
-                animation: none !important;
-            }
-            .hero-float-card h6 { font-size: 0.88rem; }
-            .hero-float-card p { font-size: 0.78rem; }
             .chevron-row { flex-direction: column; }
             .chev-step {
                 clip-path: none !important;
@@ -862,11 +889,11 @@
         }
 
         @media (max-width: 575.98px) {
-            .hero { padding: 1.5rem 0 0; }
+            .hero { padding: 2rem 0 2.25rem; }
             .hero-cta .btn { width: 100%; }
-            .hero-stage { grid-template-columns: 1fr; gap: 0.65rem; padding-bottom: 1.75rem; }
-            .hero-phone-img { max-width: 235px; }
-            .hero-float-card { padding: 0.7rem 0.85rem; }
+            .hero-hub-grid { grid-template-columns: 1fr; }
+            .hero-device-frame { min-height: 220px; }
+            .hero-phone-img { max-width: 190px; }
             .showcase-card { padding: 1.5rem 1.15rem 0; min-height: 330px; }
             .sc-sms .sc-sheet-back, .sc-sms .sc-sheet-front { width: 88%; }
             .pricing-tag-card { padding: 2.3rem 1.35rem 1.5rem; }
@@ -923,65 +950,81 @@
 
 <section class="hero">
     <div class="container position-relative" style="z-index:1;">
-        <div class="row align-items-end g-4">
+        <div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-6 hero-copy">
                 <div class="channel-pill">
-                    <i class="bi bi-chat-dots-fill"></i> Bulk SMS
-                    <span class="opacity-50">&bull;</span>
-                    <i class="bi bi-envelope-fill"></i> Bulk Email
+                    <span class="live-dot"></span>
+                    <span>Bulk SMS (UGSMS) &bull; Verified Domain Email</span>
                 </div>
-                <h1 class="hero-title mb-3">Your messages matter. Send SMS &amp; Email that get through.</h1>
+                <h1 class="hero-title mb-3">
+                    Your messages matter. <span class="hero-accent">Send SMS &amp; Email</span> that get through.
+                </h1>
                 <p class="hero-subtitle mb-4">
-                    Send, automate, and reliably deliver business-critical Bulk SMS via UGSMS and rich HTML Email campaigns—all from one dashboard, shared credit wallet, and REST API.
+                    Send, automate, and track business-critical Bulk SMS via UGSMS and DKIM-signed HTML emails from your own domain — all in one dashboard and REST API.
                 </p>
                 <div class="d-flex flex-wrap gap-2 hero-cta">
                     <a href="/accounts/register/" class="btn btn-orange px-4 py-2">
                         Create Free Account <i class="bi bi-arrow-right ms-1"></i>
                     </a>
-                    <a href="#channels" class="btn btn-hero-outline">
-                        Explore SMS &amp; Email
+                    <a href="#api" class="btn btn-hero-outline">
+                        Explore REST API
                     </a>
                 </div>
                 <div class="hero-trust">
                     <span><i class="bi bi-check-circle-fill"></i>UGSMS Primary Routing</span>
-                    <span><i class="bi bi-check-circle-fill"></i>HTML &amp; Plain-Text Emails</span>
-                    <span><i class="bi bi-check-circle-fill"></i>One Shared Credit Balance</span>
+                    <span><i class="bi bi-check-circle-fill"></i>Custom Domain DKIM</span>
+                    <span><i class="bi bi-check-circle-fill"></i>Shared Credit Wallet</span>
                 </div>
             </div>
 
             <div class="col-lg-6">
-                <div class="hero-stage">
-                    <div class="hero-float-card hfc-1">
-                        <div class="hero-float-icon"><i class="bi bi-chat-dots-fill"></i></div>
-                        <div>
-                            <h6>Bulk SMS via UGSMS</h6>
-                            <p>Fast Uganda &amp; global delivery.</p>
+                <div class="hero-hub-card">
+                    <div class="hero-hub-bar">
+                        <span class="hero-hub-title">
+                            <i class="bi bi-lightning-charge-fill" style="color:#ff9f43;"></i>
+                            Wamz Messaging Hub
+                        </span>
+                        <span class="hero-hub-status"><i class="bi bi-check-circle-fill me-1"></i>All Systems Live</span>
+                    </div>
+                    <div class="hero-hub-grid">
+                        <div class="hero-device-frame">
+                            <img src="{% static 'images/hero-phone-ui.png' %}?v=2"
+                                 alt="Hand holding a smartphone displaying Bulk SMS and Email alerts"
+                                 class="hero-phone-img">
+                        </div>
+                        <div class="hero-feed-stack">
+                            <div class="hero-feed-tile tile-1">
+                                <div class="hero-feed-top">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="hero-feed-icon" style="background:#e6f7f8;color:#0e7c86;"><i class="bi bi-chat-dots-fill"></i></span>
+                                        <h6>Bulk SMS</h6>
+                                    </div>
+                                    <span class="hero-feed-badge bg-success-subtle text-success">UGSMS Live</span>
+                                </div>
+                                <p>Sender <strong>Vicotech</strong> &bull; 420 alerts delivered cleanly.</p>
+                            </div>
+                            <div class="hero-feed-tile tile-2">
+                                <div class="hero-feed-top">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="hero-feed-icon" style="background:#fff1eb;color:#ff5c1b;"><i class="bi bi-envelope-paper-fill"></i></span>
+                                        <h6>Custom Domain Email</h6>
+                                    </div>
+                                    <span class="hero-feed-badge bg-primary-subtle text-primary">DKIM Pass</span>
+                                </div>
+                                <p><strong>noreply@hisdomain.com</strong> verified with 2048-bit RSA.</p>
+                            </div>
+                            <div class="hero-feed-tile tile-3">
+                                <div class="hero-feed-top">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="hero-feed-icon" style="background:#ecfdf5;color:#059669;"><i class="bi bi-code-slash"></i></span>
+                                        <h6>Unified REST API</h6>
+                                    </div>
+                                    <span class="hero-feed-badge bg-warning-subtle text-warning-emphasis">X-API-Key</span>
+                                </div>
+                                <p>Trigger OTP SMS &amp; HTML Email from one endpoint set.</p>
+                            </div>
                         </div>
                     </div>
-                    <div class="hero-float-card hfc-2">
-                        <div class="hero-float-icon"><i class="bi bi-envelope-paper-fill"></i></div>
-                        <div>
-                            <h6>Bulk Email Campaigns</h6>
-                            <p>HTML &amp; plain-text inbox reach.</p>
-                        </div>
-                    </div>
-                    <div class="hero-float-card hfc-3">
-                        <div class="hero-float-icon"><i class="bi bi-shield-check"></i></div>
-                        <div>
-                            <h6>Verified Sender IDs</h6>
-                            <p>Branded messages users trust.</p>
-                        </div>
-                    </div>
-                    <div class="hero-float-card hfc-4">
-                        <div class="hero-float-icon"><i class="bi bi-code-slash"></i></div>
-                        <div>
-                            <h6>Unified REST API</h6>
-                            <p>Send SMS &amp; Email with one key.</p>
-                        </div>
-                    </div>
-                    <img src="{% static 'images/hero-phone-ui.png' %}?v=2"
-                         alt="Hand holding a smartphone displaying Bulk SMS and Email alerts"
-                         class="hero-phone-img">
                 </div>
             </div>
         </div>
@@ -1501,15 +1544,14 @@
         // Tag hero elements for staggered page-load entrance
         const heroSequence = [
             { sel: '.channel-pill', type: 'up', delay: 40 },
-            { sel: '.hero-title', type: 'up', delay: 120 },
-            { sel: '.hero-subtitle', type: 'up', delay: 200 },
-            { sel: '.hero-copy .d-flex', type: 'up', delay: 280 },
-            { sel: '.hero-trust', type: 'up', delay: 350 },
-            { sel: '.hero-phone-img', type: 'scale', delay: 160 },
-            { sel: '.hfc-1', type: 'left', delay: 320 },
-            { sel: '.hfc-2', type: 'right', delay: 410 },
-            { sel: '.hfc-3', type: 'left', delay: 500 },
-            { sel: '.hfc-4', type: 'right', delay: 590 },
+            { sel: '.hero-title', type: 'up', delay: 110 },
+            { sel: '.hero-subtitle', type: 'up', delay: 180 },
+            { sel: '.hero-cta', type: 'up', delay: 250 },
+            { sel: '.hero-trust', type: 'up', delay: 320 },
+            { sel: '.hero-hub-card', type: 'scale', delay: 160 },
+            { sel: '.tile-1', type: 'right', delay: 260 },
+            { sel: '.tile-2', type: 'right', delay: 340 },
+            { sel: '.tile-3', type: 'right', delay: 420 },
         ];
 
         heroSequence.forEach(({ sel, type, delay }) => {
