@@ -11,8 +11,8 @@
 <div class="row g-3 mb-4">
     {% for package in packages %}
     <div class="col-sm-6 col-lg-3">
-        <div class="card stat-card h-100 {% if forloop.counter == 2 %}border-warning{% endif %}" style="border-top:4px solid {% cycle '#2563eb' '#ff5c1b' '#059669' '#0e7c86' %};">
-            {% if forloop.counter == 2 %}<div class="card-header text-center small" style="background:#ff5c1b;color:#fff;">Most Popular</div>{% endif %}
+        <div class="card h-100 {% if forloop.counter == 2 %}border-primary{% endif %}">
+            {% if forloop.counter == 2 %}<div class="card-header bg-primary text-white text-center small">Most Popular</div>{% endif %}
             <div class="card-body text-center">
                 <h5>{{ package.name }}</h5>
                 <h2 class="text-primary">{{ package.credits }}<small class="fs-6 text-muted"> SMS</small></h2>
